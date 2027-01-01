@@ -1,0 +1,21 @@
+{
+  "app": "PagerDuty",
+  "model": "claude-haiku-5-5",
+  "round": 1,
+  "outcome": "stopped",
+  "error": "The spec could not be verified against the docs:\n- no endpoint for users\n- no endpoint for usage\n- no endpoint for users\n- no endpoint for usage\n- no endpoint for users\n- no endpoint for usage",
+  "firstTry": "none",
+  "repairs": 0,
+  "failures": [],
+  "rejectedClaims": 0,
+  "pages": 9,
+  "extra": null,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-haiku-5-5"
+  ],
+  "calls": 4,
+  "minutes": 1.7652666666666665,
+  "usd": 0.04280983,
+  "outputTokens": 24020
+}

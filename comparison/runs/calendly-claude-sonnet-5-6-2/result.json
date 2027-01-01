@@ -1,0 +1,26 @@
+{
+  "app": "Calendly",
+  "model": "claude-sonnet-5-6",
+  "round": 2,
+  "outcome": "passed",
+  "error": null,
+  "firstTry": "11/12",
+  "repairs": 1,
+  "failures": [
+    [
+      "empty: threw PERMISSION: Usage needs a Calendly connection made by an organization admin or owner."
+    ],
+    []
+  ],
+  "rejectedClaims": 0,
+  "pages": 12,
+  "extra": 5,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-sonnet-5-6"
+  ],
+  "calls": 4,
+  "minutes": 3.4230666666666667,
+  "usd": 0.4257712,
+  "outputTokens": 35790
+}

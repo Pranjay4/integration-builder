@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Go-live concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+:root{color-scheme:light}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:64px;margin-top:40px;align-items:start}
+.row{display:grid;grid-template-columns:180px minmax(0,1fr) auto;gap:20px;padding:18px 0;border-top:1px solid var(--line);align-items:center}
+.row .mute{font-size:15px}
+.yellow{background:var(--key);border-radius:12px;padding:28px}
+.yellow h2{margin-bottom:8px}.yellow p+p{margin-top:12px}
+.two button.wide{width:100%;margin-top:24px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin-top:36px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.nums b{display:block;font-size:34px;line-height:1.15;letter-spacing:-.03em;font-weight:800}
+.bars{display:flex;gap:10px;align-items:flex-end;height:180px;margin:20px 0 8px}
+.bars div{flex:1;background:var(--ink);border-radius:4px 4px 0 0}.bars .stop{background:var(--bad)}
+.axis{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.attn{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding:16px 22px;border:1px solid var(--line);border-radius:12px;gap:20px}
+.box{padding:18px 20px;background:var(--soft);border-radius:12px}.box+.box{margin-top:12px}
+.act{display:flex;gap:12px;margin-top:28px}
+.scrim{position:absolute;inset:0;background:rgba(16,20,24,.55)}
+.dialog{position:absolute;left:50%;top:240px;width:560px;margin-left:-280px;background:var(--bg);border-radius:16px;padding:32px}
+.dialog .act{justify-content:flex-end}
+</style></head><body>
+<header class="top"><a href="#" class="brand">Integration builder</a><span>Concept, sample numbers</span></header>
+<main id="main"></main>
+<script>
+const nums = '<div class="nums"><div><b>214</b><span class="mute">users read</span></div><div><b>02:00</b><span class="mute">last sync, today</span></div><div><b>11</b><span class="mute">requests per sync</span></div><div><b>14 of 14</b><span class="mute">syncs worked</span></div></div>';
+const heights = [62, 64, 61, 70, 72, 40, 38, 74, 76, 71, 78, 80, 44, 41];
+const monitor = `<div class="wrap"><div class="head"><div><h1>Calendly is syncing</h1><p>Version 2, approved 31 Dec 2026. Next sync tomorrow at 02:00.</p></div></div>${nums}
+<div class="two"><section><h2>Meetings found per sync</h2><div class="bars">${heights.map((x) => `<div style="height:${x * 2}px"></div>`).join('')}</div><div class="axis"><span>1 Jan</span><span>14 Jan</span></div>
+<div class="attn"><div><h3>If something breaks</h3><p class="mute">Syncing pauses, you get an alert, and your last good data stays in place.</p></div><button class="quiet" style="flex:none">See a rehearsal</button></div></section>
+<section><h2>Versions</h2><br><div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><strong>Version 2</strong><p class="mute">12 of 12 checks. Live now</p></div><span>Live</span></div>
+<div class="row" style="grid-template-columns:minmax(0,1fr)"><div><strong>Version 1</strong><p class="mute">12 of 12 checks. Ran for 9 days</p></div></div><button class="quiet">Roll back to version 1</button></section></div></div>`;
+const pages = {
+  golive: `<div class="wrap"><div class="head"><div><h1>Take Calendly live</h1><p>You approved this integration after previewing real data. It starts in a trial, so a mistake cannot reach your reports.</p></div></div>
+  <div class="two"><section><h2>Settings</h2><br>
+  <div class="row"><strong>Sync</strong><span>Every day at 02:00</span><button class="quiet">Change</button></div>
+  <div class="row"><strong>Alerts go to</strong><span>it-team@example.com</span><button class="quiet">Change</button></div>
+  <div class="row"><strong>Pause if</strong><span>User count changes by more than 20% in a day</span><button class="quiet">Change</button></div>
+  <div class="row"><strong>Access</strong><span>Read-only, 3 Calendly addresses</span><button class="quiet">View</button></div></section>
+  <section class="yellow"><h2>First, a 7-day trial</h2><p>Syncs run on schedule, but the results stay out of your reports.</p><p>After 7 days you see what it found and decide whether to switch it on.</p><button class="wide">Start the 7-day trial</button></section></div></div>`,
+  monitor,
+  rollback: monitor + `<div class="scrim"></div><div class="dialog"><h2>Roll back to version 1?</h2><br><p>The next sync will use version 1. Data already collected stays as it is, and version 2 is kept so you can return to it.</p><div class="act"><button class="quiet">Cancel</button><button>Roll back now</button></div></div>`,
+};
+document.getElementById('main').innerHTML = pages[location.hash.slice(1)];
+</script></body></html>

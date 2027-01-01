@@ -1,0 +1,121 @@
+{
+  "appName": "PagerDuty",
+  "apiBaseUrl": "https://api.pagerduty.com",
+  "auth": {
+    "headerName": "Authorization",
+    "headerFormat": "Token token=<API_KEY>",
+    "refreshNotes": "Use a general access REST API key (20 characters). The docs describe no expiry or refresh flow for it. An Admin or the Account Owner creates it under Integrations > Developer Tools > API Access Keys; ask them to check \"Read-only API Key\", which restricts the key to GET calls. The full key is displayed only once, so a lost key must be deleted and replaced. Keys can be disabled or deleted. Treat a 401 as a missing, malformed or inactive key and ask the customer to check or replace it.",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/users/list-users.md",
+      "quote": "The API Key with format `Token token=<API_KEY>`"
+    }
+  },
+  "requiredHeaders": [
+    {
+      "name": "Accept",
+      "value": "application/vnd.pagerduty+json;version=2"
+    }
+  ],
+  "endpoints": [
+    {
+      "purpose": "users",
+      "method": "GET",
+      "path": "/users",
+      "parameters": [
+        {
+          "name": "limit",
+          "howToUse": "Send 100, the documented maximum page size (default is 25)."
+        },
+        {
+          "name": "offset",
+          "howToUse": "Start at 0 and increase by the limit while `more` is true. offset + limit cannot exceed 10000, so the highest offset at limit 100 is 9900."
+        }
+      ],
+      "responseNotes": "Read the `users` array: `id` (join key to log entry `agent.id`), `name`, `email`, `role`, `job_title`, `teams[]` references and `invitation_sent` (true means the invitation is still outstanding). Continue while `more` is true; `total` is null by default and is not needed. Keep every user, including those with zero activity. The OAuth scope on this page (`users.read`) does not apply to a general access API key.",
+      "scopes": [],
+      "planRequirement": "No endpoint-specific requirement documented. The REST API is available on all current pricing plans, but not to some accounts on legacy pricing plans.",
+      "evidence": {
+        "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/users/list-users.md",
+        "quote": "GET https://api.pagerduty.com/users"
+      }
+    },
+    {
+      "purpose": "usage",
+      "method": "GET",
+      "path": "/log_entries",
+      "parameters": [
+        {
+          "name": "since",
+          "howToUse": "Start of the time window (or of the current slice), as an ISO 8601 date-time with an explicit UTC offset. Always send it."
+        },
+        {
+          "name": "until",
+          "howToUse": "End of the time window (or of the current slice), as an ISO 8601 date-time with an explicit UTC offset. Always send it, and keep it fixed for the whole run."
+        },
+        {
+          "name": "limit",
+          "howToUse": "Send 100, the documented maximum page size (default is 25)."
+        },
+        {
+          "name": "offset",
+          "howToUse": "Start at 0 for each slice and increase by the limit while `more` is true. offset + limit cannot exceed 10000; if `more` is still true at offset 9900, split the since/until range into smaller slices and fetch those."
+        }
+      ],
+      "responseNotes": "Read the `log_entries` array: `id`, `type`, `created_at`, `agent.id` and `agent.type`. Count an entry for a user when `agent.type` is `user_reference` and `agent.id` equals the user's `id`. Ignore entries whose agent is a `service_reference` or `integration_reference`. Never attribute an entry using `assignees[]`, `user` or `channel.notification.user`, which identify people assigned or notified. Skip `notify_log_entry` entries. De-duplicate by `id` across pages and slices. The latest `created_at` per user gives last activity; it is rendered in the account time zone by default. There is no per-user filter, so fetch all entries and group them client-side. The OAuth scope on this page (`incidents.read`) does not apply to a general access API key.",
+      "scopes": [],
+      "planRequirement": "No endpoint-specific requirement documented. The REST API is available on all current pricing plans, but not to some accounts on legacy pricing plans.",
+      "evidence": {
+        "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/log-entries/list-log-entries.md",
+        "quote": "GET https://api.pagerduty.com/log_entries"
+      }
+    }
+  ],
+  "pagination": {
+    "description": "Both endpoints use classic offset pagination. Send `limit` (default 25, maximum 100) and `offset` (start at 0), and add the limit to the offset until `more` is false. offset + limit cannot exceed 10000, or the API returns status 400, so one query can retrieve at most 10000 records. For /log_entries, stay under the cap by splitting the since/until window into smaller slices and de-duplicating by entry `id`. `total` stays null unless `total=true` is sent, so rely on `more`.",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/pagination.md",
+      "quote": "You can override this by passing a `limit` parameter to set the maximum number of results, but cannot exceed 100."
+    }
+  },
+  "rateLimit": {
+    "limit": "960 requests per minute per Account API Key. Exceeding it returns HTTP 429. The docs recommend making requests serially for a given token.",
+    "waitHeader": "ratelimit-reset",
+    "waitUnit": "seconds",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/rest-api-rate-limits.md",
+      "quote": "Each Account API Key is allowed 960 requests per minute."
+    }
+  },
+  "usage": {
+    "definition": "A user's usage is the number of distinct incident log entries created in the time window whose `agent.type` is `user_reference` and whose `agent.id` is that user's `id`, excluding `notify_log_entry` entries. Being notified or assigned does not count. Users with no matching entries have usage 0.",
+    "limitations": [
+      "No direct per-user usage endpoint appears in the supplied docs; this measures recorded incident actions only.",
+      "It misses anything that does not create an incident log entry, such as signing in, viewing incidents or dashboards, and changing account configuration.",
+      "Being on call, notified or assigned without acting counts as zero, so a user can rely on PagerDuty and still show no usage.",
+      "Usage depends on incident volume: a quiet period lowers counts even when users are engaged.",
+      "Actions recorded with a service or integration as the agent are not credited to any person.",
+      "The count is of log entries, not time spent or sessions."
+    ],
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/log-entries/list-log-entries.md",
+      "quote": "A log of all the events that happen to an Incident, and these are exposed as Log Entries."
+    }
+  },
+  "assumptions": [
+    "The docs do not say who the agent is on a `notify_log_entry`. The spec excludes that type so being notified can never count as usage.",
+    "An `assign_log_entry`, `delegate_log_entry` or `escalate_log_entry` counts for the user in `agent`, who is assumed to have performed the action, and never for the users in `assignees`.",
+    "The docs do not say whether one human action can create several log entries. Each entry is counted, as the customer specified.",
+    "The docs do not say how actions made through the API on a user's behalf (for example with the `From` header) are attributed. If they are recorded with a user agent, automation would count as that person's usage.",
+    "The docs do not state whether `since` and `until` are inclusive, what window applies if they are omitted, or a maximum date range. The spec always sends both and de-duplicates by `id`; if a range is rejected with a 400, try smaller slices.",
+    "The sort order of /log_entries is not documented. Using a fixed `until` that is already in the past is assumed to keep offset pages stable during a run.",
+    "Log entry retention is not documented, so older windows may be incomplete.",
+    "The docs do not say whether removed users appear in /users or how their past log entries are shown. Entries whose agent matches no listed user should be reported as unmatched rather than dropped silently.",
+    "Accounts with more than 10000 users cannot be fully listed with one unfiltered /users query, and the docs give no filter guaranteed to cover every user. The spec assumes fewer.",
+    "The 100-record page maximum comes from the general pagination page; the two endpoint pages do not state a maximum for `limit`.",
+    "The rate limits page says some 429 responses may lack the rate limit headers but gives no wait time for that case. The integration needs its own fallback backoff.",
+    "The docs say individual operations may have extra limits noted on their own pages. Neither endpoint page notes one, so only the general 960 per minute limit is assumed.",
+    "A key marked read-only is assumed to work for both endpoints because they are GET calls; neither endpoint page says so explicitly.",
+    "The docs name a single API host and mention no regional hosts, so api.pagerduty.com is assumed for every customer.",
+    "The supplied docs include no endpoint for organization name or details, so no context endpoint is specified."
+  ]
+}

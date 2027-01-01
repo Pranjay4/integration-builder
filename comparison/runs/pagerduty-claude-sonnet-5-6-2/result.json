@@ -1,0 +1,23 @@
+{
+  "app": "PagerDuty",
+  "model": "claude-sonnet-5-6",
+  "round": 2,
+  "outcome": "passed",
+  "error": null,
+  "firstTry": "13/13",
+  "repairs": 0,
+  "failures": [
+    []
+  ],
+  "rejectedClaims": 0,
+  "pages": 10,
+  "extra": 5,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-sonnet-5-6"
+  ],
+  "calls": 3,
+  "minutes": 2.6837500000000003,
+  "usd": 0.47797910000000005,
+  "outputTokens": 26885
+}

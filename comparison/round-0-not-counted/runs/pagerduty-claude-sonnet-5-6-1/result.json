@@ -1,0 +1,21 @@
+{
+  "app": "PagerDuty",
+  "model": "claude-sonnet-5-6",
+  "round": 1,
+  "outcome": "stopped",
+  "error": "The spec could not be verified against the docs:\n- no endpoint for users\n- no endpoint for usage\n- no endpoint for users\n- no endpoint for usage\n- no endpoint for users\n- no endpoint for usage",
+  "firstTry": "none",
+  "repairs": 0,
+  "failures": [],
+  "rejectedClaims": 0,
+  "pages": 10,
+  "extra": null,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-sonnet-5-6"
+  ],
+  "calls": 4,
+  "minutes": 1.7207333333333332,
+  "usd": 0.9286886999999999,
+  "outputTokens": 16328
+}

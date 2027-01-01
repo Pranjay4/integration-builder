@@ -1,0 +1,134 @@
+{
+  "appName": "PagerDuty REST API: per-user incident activity (read-only)",
+  "apiBaseUrl": "https://api.pagerduty.com",
+  "auth": {
+    "headerName": "Authorization",
+    "headerFormat": "Token token=<API_KEY>",
+    "refreshNotes": "Use a general access REST API key. Admins and the Account Owner can create keys. The key is displayed in full only once. Create it with the Read-only option, which the docs say restricts the key to GET calls only. Disabling the key stops it working with the REST API; the docs do not describe a refresh or rotation flow for general access keys. The docs do not give an expiry for these keys. The customer chose this key type, so OAuth refresh does not apply.",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/authentication.md",
+      "quote": "Tokens should be sent in the request as part of an `Authorization` header, using this format:"
+    }
+  },
+  "requiredHeaders": [
+    {
+      "name": "Accept",
+      "value": "application/vnd.pagerduty+json;version=2"
+    }
+  ],
+  "endpoints": [
+    {
+      "purpose": "users",
+      "method": "GET",
+      "path": "/users",
+      "parameters": [
+        {
+          "name": "limit",
+          "howToUse": "Send 100 on every request. The pagination docs say the limit cannot exceed 100."
+        },
+        {
+          "name": "offset",
+          "howToUse": "Send 0 on the first request. For each next request, send the previous offset plus the previous limit (100). Keep requesting while the response field more is true; stop when more is false."
+        }
+      ],
+      "responseNotes": "Returns users[] plus limit, offset, more, total. Keep users[].id, users[].name, and users[].email. users[].id is the match key for agent.id on log entries. Do not send query, team_ids[], include[], or total; the total field stays null without total=true, and more is enough for paging. No plan requirement is stated on this page. Errors: 400 (invalid arguments; retrying the same arguments will not work), 401 (missing, malformed, or inactive key), 403 (not authorized), 429 (rate limit; wait ratelimit-reset seconds and retry).",
+      "scopes": [
+        "users.read"
+      ],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/users/list-users.md",
+        "quote": "List users of your PagerDuty account, optionally filtered by a search query."
+      }
+    },
+    {
+      "purpose": "usage",
+      "method": "GET",
+      "path": "/log_entries",
+      "parameters": [
+        {
+          "name": "since",
+          "howToUse": "Send the inclusive window start as an ISO 8601 date-time in UTC with a Z suffix, for example 2026-12-01T00:00:00Z. The docs describe it as the start of the date range."
+        },
+        {
+          "name": "until",
+          "howToUse": "Send the window end as an ISO 8601 date-time in UTC with a Z suffix. The docs describe it as the end of the date range. Boundary inclusivity is not documented; see assumptions."
+        },
+        {
+          "name": "is_overview",
+          "howToUse": "Send false. When true, the docs say the endpoint returns only the most important changes to the incident, which would miss user actions."
+        },
+        {
+          "name": "limit",
+          "howToUse": "Send 100 on every request (maximum 100 per the pagination docs)."
+        },
+        {
+          "name": "offset",
+          "howToUse": "Send 0 on the first request. For each next request, send the previous offset plus the previous limit (100). Keep requesting while more is true."
+        },
+        {
+          "name": "total",
+          "howToUse": "Send true only on the first request of each window. If the returned total is greater than 10000, split the window in half and repeat for each half, because offset plus limit cannot exceed 10000. Otherwise, paginate the window without total."
+        }
+      ],
+      "responseNotes": "Returns log_entries[] plus limit, offset, more, total. For each entry, use id, type, created_at, and agent (agent.id, agent.type). Count an entry only if agent.type is user_reference, agent.id matches a listed user's id, and type is not notify_log_entry or assign_log_entry. Deduplicate by log_entries[].id across windows. Documented entry types: acknowledgement_log_entry, annotate_log_entry, assign_log_entry, delegate_log_entry, escalate_log_entry, exhaust_escalation_path_log_entry, notify_log_entry, reach_ack_limit_log_entry, reach_trigger_limit_log_entry, repeat_escalation_path_log_entry, resolve_log_entry, snooze_log_entry, trigger_log_entry, unacknowledge_log_entry, urgency_change_log_entry. Documented agent.type values: user_reference, service_reference, integration_reference. Do not send time_zone, include[], or team_ids[]. No plan requirement is stated on this page. Errors: 400 (invalid arguments; retrying the same arguments will not work), 401, 403, 429 (wait ratelimit-reset seconds and retry).",
+      "scopes": [
+        "incidents.read"
+      ],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/log-entries/list-log-entries.md",
+        "quote": "List all of the incident log entries across the entire account."
+      }
+    }
+  ],
+  "pagination": {
+    "description": "Classic offset-and-limit pagination on both endpoints. limit defaults to 25 and cannot exceed 100; send 100. Advance offset by the limit each request and continue while the response more field is true. total is null unless total=true is sent. The sum of offset and limit cannot exceed 10000, or the API responds with 400, so a set with more than 10000 records cannot be fully paged through with offset alone. Cursor pagination is not used on these endpoints.",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/pagination.md",
+      "quote": "the sum of the `offset` and `limit` parameters cannot exceed 10000, or the REST API will respond with status 400."
+    }
+  },
+  "rateLimit": {
+    "limit": "960 requests per minute per Account API Key. Make requests serially for a given authentication token.",
+    "waitHeader": "ratelimit-reset",
+    "waitUnit": "seconds",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/rest-api-rate-limits.md",
+      "quote": "Each Account API Key is allowed 960 requests per minute."
+    }
+  },
+  "usage": {
+    "definition": "A user's activity in a window is the number of distinct incident log entries returned by GET /log_entries whose created_at falls in the window, whose agent.type is user_reference, whose agent.id equals that user's id from GET /users, and whose type is not notify_log_entry or assign_log_entry. Deduplicate by log_entries[].id. The measure counts events, not incidents or time spent.",
+    "limitations": [
+      "The documented endpoint covers incident log entries only. Account-level changes (for example users, services, or schedules) and logins are not represented in these entries, so they are not counted.",
+      "Actions recorded with a service_reference or integration_reference agent are not counted, even when a person configured or triggered them.",
+      "notify_log_entry and assign_log_entry are excluded by type, per the customer's decision. This also drops any notification or assignment the user performed as the agent.",
+      "The documented entry types contain no view, browse, or login entry, so those actions are missed.",
+      "The measure counts events, not distinct incidents or effort. One incident can produce several entries from one user (for example acknowledge, annotate, and resolve).",
+      "Users who are not returned by GET /users (for example removed users, if the list omits them) cannot be measured, and their entries are reported only as unmatched agent ids, if at all.",
+      "Entries are only as complete as the endpoint returns for the requested window. The docs do not say whether entries for resolved, deleted, or older incidents are included, or whether any retention limit applies."
+    ],
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/log-entries/list-log-entries.md",
+      "quote": "List all of the incident log entries across the entire account."
+    }
+  },
+  "assumptions": [
+    "Plan: neither endpoint page states a plan requirement, so planRequirement is null for both. The API keys page says the REST API is available to all accounts on current pricing plans and is not available to some accounts on legacy pricing plans. Confirm the customer's account is on a current plan before building.",
+    "Key creation and read-only: the API keys page says admins and the Account Owner can create general access keys and that the Read-only option restricts a key to GET calls. Recommend creating a read-only key, which fits a read-only integration. The customer decided on a general access key, so OAuth scopes are not applied. The scopes listed on the endpoint pages apply to Scoped OAuth; the docs do not state a scope requirement for general access keys.",
+    "Accept header: the endpoint pages mark Accept as required with a default of application/vnd.pagerduty+json;version=2, while the overview calls it optional. The spec sends the default explicitly so the response version does not depend on the key's token-based version.",
+    "Users completeness: the docs do not say whether deactivated or invited users appear in GET /users. Responses include invitation_sent, but the docs do not say whether unaccepted invitations are listed. No filter is sent, so the integration reports whatever the endpoint returns.",
+    "Users cap: the users endpoint's only documented filters are query (name match) and team_ids[]. team_ids[] requires the account to have the teams ability. If an account has more than 10000 users, the docs give no method to list all of them, and the integration should report this instead of silently truncating.",
+    "Window bounds: the docs do not state a default or maximum size for since and until, and do not say whether the bounds are inclusive. The spec sends both explicitly. The integration treats each window as [since, until) so adjacent windows do not overlap, and it also deduplicates by log entry id so boundary overlap cannot double count. Treating the window as half-open is an integration choice, not a documented rule.",
+    "Window splitting: total counts all log entries in the window, not only user-agent entries. The rule to split when total exceeds 10000 is derived from the documented offset-plus-limit cap. The docs do not say what happens if more than 10000 entries share one timestamp, so a single instant with more than 10000 entries cannot be split and should be reported.",
+    "Timestamps: created_at is documented as a date-time, and the examples use a Z (UTC) suffix. The spec compares created_at and the window bounds as absolute instants. time_zone is not sent because the docs describe it only as the zone 'in which results will be rendered'. The docs do not say whether created_at is always UTC.",
+    "is_overview: the docs say true returns a subset of important changes and that the default is false. They do not explicitly say false returns every action, so full coverage is assumed from the docs' description of the endpoint as covering all incident log entries across the account.",
+    "Agent: the docs list agent.type values as user_reference, service_reference, and integration_reference. The docs do not say every log entry has an agent, so an entry with no agent is not counted. For entries with agent.type user_reference, the docs say the channel is one of email, sms, website, web_trigger, or note; the spec does not use the channel.",
+    "Exclusions: the customer's rule ('being notified or assigned is not usage') is implemented by excluding notify_log_entry and assign_log_entry by type. The docs define notify_log_entry with a user field and assign_log_entry with an assignees array, but they do not say whether a user can be the agent on those types. The exclusion therefore may also drop a real assignment or notification performed by that user; confirm this with the customer.",
+    "Rate limits: the docs recommend making requests serially for a given token, and say ratelimit-reset gives the number of seconds until the limit resets. The docs do not say how many retries to attempt; the integration waits ratelimit-reset seconds and retries 429 responses.",
+    "Errors: the docs say a 400 means invalid arguments and that retrying with the same arguments will not work. A disabled key stops working with the REST API, but the docs do not state which HTTP status a disabled key returns; the integration should treat 401 and 403 as configuration errors.",
+    "From header: the REST API overview says From is needed for creating users and for incident creation. This read-only integration sends neither, so From is not sent.",
+    "Scope of activity: the docs do not list any other endpoint or activity source for per-user usage in the provided pages. The spec therefore uses incident log entries as the closest available activity, as the customer's usage definition requires."
+  ]
+}

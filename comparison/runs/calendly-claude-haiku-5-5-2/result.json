@@ -1,0 +1,21 @@
+{
+  "app": "Calendly",
+  "model": "claude-haiku-5-5",
+  "round": 2,
+  "outcome": "stopped",
+  "error": "The plan uses GET /users/{uuid}, GET /activity_log_entries (Enterprise subscription required. The endpoint page states this requirement. On other plans the call is expected to be refused, and no non-Enterprise usage endpoint is in the provided docs.), which the test server does not have, so the code could not be verified. An engineer needs to look at it.",
+  "firstTry": "none",
+  "repairs": 0,
+  "failures": [],
+  "rejectedClaims": 0,
+  "pages": 12,
+  "extra": null,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-haiku-5-5"
+  ],
+  "calls": 3,
+  "minutes": 2.44335,
+  "usd": 0.035494830000000005,
+  "outputTokens": 35422
+}

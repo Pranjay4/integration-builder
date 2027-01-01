@@ -1,0 +1,284 @@
+[
+  {
+    "app": "Calendly",
+    "model": "claude-opus-5-6",
+    "round": 1,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "12/12",
+    "repairs": 0,
+    "failures": [
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 12,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-opus-5-6"
+    ],
+    "calls": 3,
+    "minutes": 15.449399999999999,
+    "usd": 0.9443728,
+    "outputTokens": 21251
+  },
+  {
+    "app": "Calendly",
+    "model": "claude-opus-5-6",
+    "round": 2,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "12/12",
+    "repairs": 0,
+    "failures": [
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 12,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-opus-5-6"
+    ],
+    "calls": 3,
+    "minutes": 2.8814833333333336,
+    "usd": 0.49849699999999997,
+    "outputTokens": 22161
+  },
+  {
+    "app": "Calendly",
+    "model": "claude-sonnet-5-6",
+    "round": 1,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "12/12",
+    "repairs": 0,
+    "failures": [
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 12,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-sonnet-5-6"
+    ],
+    "calls": 3,
+    "minutes": 15.161333333333333,
+    "usd": 0.5247895,
+    "outputTokens": 26189
+  },
+  {
+    "app": "Calendly",
+    "model": "claude-sonnet-5-6",
+    "round": 2,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "11/12",
+    "repairs": 1,
+    "failures": [
+      [
+        "empty: threw PERMISSION: Usage needs a Calendly connection made by an organization admin or owner."
+      ],
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 12,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-sonnet-5-6"
+    ],
+    "calls": 4,
+    "minutes": 3.4230666666666667,
+    "usd": 0.4257712,
+    "outputTokens": 35790
+  },
+  {
+    "app": "Calendly",
+    "model": "claude-haiku-5-5",
+    "round": 1,
+    "outcome": "stopped",
+    "error": "The plan uses GET /activity_log_entries (Enterprise subscription), which the test server does not have, so the code could not be verified. An engineer needs to look at it.",
+    "firstTry": "none",
+    "repairs": 0,
+    "failures": [],
+    "rejectedClaims": 0,
+    "pages": 11,
+    "extra": null,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-haiku-5-5"
+    ],
+    "calls": 2,
+    "minutes": 13.972216666666666,
+    "usd": 0.021444650000000003,
+    "outputTokens": 20171
+  },
+  {
+    "app": "Calendly",
+    "model": "claude-haiku-5-5",
+    "round": 2,
+    "outcome": "stopped",
+    "error": "The plan uses GET /users/{uuid}, GET /activity_log_entries (Enterprise subscription required. The endpoint page states this requirement. On other plans the call is expected to be refused, and no non-Enterprise usage endpoint is in the provided docs.), which the test server does not have, so the code could not be verified. An engineer needs to look at it.",
+    "firstTry": "none",
+    "repairs": 0,
+    "failures": [],
+    "rejectedClaims": 0,
+    "pages": 12,
+    "extra": null,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-haiku-5-5"
+    ],
+    "calls": 3,
+    "minutes": 2.44335,
+    "usd": 0.035494830000000005,
+    "outputTokens": 35422
+  },
+  {
+    "app": "PagerDuty",
+    "model": "claude-opus-5-6",
+    "round": 1,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "13/13",
+    "repairs": 0,
+    "failures": [
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 11,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-opus-5-6"
+    ],
+    "calls": 3,
+    "minutes": 3.79155,
+    "usd": 1.6717579999999999,
+    "outputTokens": 27326
+  },
+  {
+    "app": "PagerDuty",
+    "model": "claude-opus-5-6",
+    "round": 2,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "13/13",
+    "repairs": 0,
+    "failures": [
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 11,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-opus-5-6"
+    ],
+    "calls": 3,
+    "minutes": 3.107316666666667,
+    "usd": 1.0925902,
+    "outputTokens": 23707
+  },
+  {
+    "app": "PagerDuty",
+    "model": "claude-sonnet-5-6",
+    "round": 1,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "13/13",
+    "repairs": 0,
+    "failures": [
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 12,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-sonnet-5-6"
+    ],
+    "calls": 3,
+    "minutes": 2.5612666666666666,
+    "usd": 0.8060368,
+    "outputTokens": 25554
+  },
+  {
+    "app": "PagerDuty",
+    "model": "claude-sonnet-5-6",
+    "round": 2,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "13/13",
+    "repairs": 0,
+    "failures": [
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 10,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-sonnet-5-6"
+    ],
+    "calls": 3,
+    "minutes": 2.6837500000000003,
+    "usd": 0.47797910000000005,
+    "outputTokens": 26885
+  },
+  {
+    "app": "PagerDuty",
+    "model": "claude-haiku-5-5",
+    "round": 1,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "8/13",
+    "repairs": 1,
+    "failures": [
+      [
+        "users: 209 records missing or wrong. First: expected {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":\"owner\"}, got {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":null}",
+        "expired-token: 209 records missing or wrong. First: expected {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":\"owner\"}, got {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":null}",
+        "rate-limit: 209 records missing or wrong. First: expected {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":\"owner\"}, got {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":null}",
+        "server-blip: 209 records missing or wrong. First: expected {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":\"owner\"}, got {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":null}",
+        "bad-record: 208 records missing or wrong. First: expected {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":\"owner\"}, got {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":null}"
+      ],
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 12,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-haiku-5-5"
+    ],
+    "calls": 4,
+    "minutes": 6.374166666666667,
+    "usd": 0.08124909,
+    "outputTokens": 99253
+  },
+  {
+    "app": "PagerDuty",
+    "model": "claude-haiku-5-5",
+    "round": 2,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "13/13",
+    "repairs": 0,
+    "failures": [
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 11,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-haiku-5-5"
+    ],
+    "calls": 3,
+    "minutes": 5.243933333333333,
+    "usd": 0.05661054,
+    "outputTokens": 78032
+  }
+]

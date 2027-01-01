@@ -1,0 +1,219 @@
+{
+  "docsUrl": "https://docs.pagerduty.com/developer/rest-api-overview",
+  "status": "passed",
+  "app": "PagerDuty",
+  "summary": "Reads your PagerDuty user list and incident history using an API key (choose \"Read-only\"). It changes nothing.\n\nFor each current user, it counts the incident actions they performed in your chosen period and shows the latest. Being notified or assigned doesn't count.\n\nIt cannot see sign-ins, viewing of incidents or dashboards, setup work (such as editing schedules), or time spent. Someone on call who never needed to act shows zero, so check before removing accounts. Actions recorded under a service or integration aren't credited to anyone.\n\nIt stops with an error above 10,000 users. Some older PagerDuty plans lack API access. Not yet tested on a real account.",
+  "policy": {
+    "hosts": [
+      "api.pagerduty.com"
+    ],
+    "paths": [
+      "/users",
+      "/log_entries"
+    ]
+  },
+  "scopes": [],
+  "rejectedClaims": [],
+  "attempts": [
+    {
+      "dir": "comparison/runs/pagerduty-claude-sonnet-5-6-2/attempt-1",
+      "issues": [],
+      "tests": [
+        {
+          "id": "users",
+          "title": "Lists every user across pages",
+          "pass": true,
+          "problems": [],
+          "requests": 3,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=200 -> 200"
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "Computes usage: what counts, former users and inactive users",
+          "pass": true,
+          "problems": [],
+          "requests": 6,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=200 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-08-31T23%3A59%3A59Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=0&total=true -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-08-31T23%3A59%3A59Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=100 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-08-31T23%3A59%3A59Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=200 -> 200"
+          ]
+        },
+        {
+          "id": "empty",
+          "title": "Handles an organization with no users or activity",
+          "pass": true,
+          "problems": [],
+          "requests": 2,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-08-31T23%3A59%3A59Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=0&total=true -> 200"
+          ]
+        },
+        {
+          "id": "expired-token",
+          "title": "Refreshes an expired token once and continues",
+          "pass": true,
+          "problems": [],
+          "requests": 4,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 401",
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=200 -> 200"
+          ]
+        },
+        {
+          "id": "revoked-token",
+          "title": "Stops when the token is revoked",
+          "pass": true,
+          "problems": [],
+          "requests": 2,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 401",
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 401"
+          ]
+        },
+        {
+          "id": "missing-scope",
+          "title": "Reports missing permission without retrying",
+          "pass": true,
+          "problems": [],
+          "requests": 4,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=200 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-08-31T23%3A59%3A59Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=0&total=true -> 403"
+          ]
+        },
+        {
+          "id": "rate-limit",
+          "title": "Waits out a rate limit using the documented header",
+          "pass": true,
+          "problems": [],
+          "requests": 4,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 429",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=200 -> 200"
+          ]
+        },
+        {
+          "id": "server-blip",
+          "title": "Recovers from a brief server error",
+          "pass": true,
+          "problems": [],
+          "requests": 5,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 500",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 500",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=200 -> 200"
+          ]
+        },
+        {
+          "id": "server-down",
+          "title": "Gives up cleanly when the server stays down",
+          "pass": true,
+          "problems": [],
+          "requests": 5,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 500",
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 500",
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 500",
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 500",
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 500"
+          ]
+        },
+        {
+          "id": "bad-record",
+          "title": "Skips one malformed user and keeps going",
+          "pass": true,
+          "problems": [],
+          "requests": 3,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=200 -> 200"
+          ]
+        },
+        {
+          "id": "bad-body",
+          "title": "Rejects an HTML page where JSON was expected",
+          "pass": true,
+          "problems": [],
+          "requests": 1,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 200"
+          ]
+        },
+        {
+          "id": "cursor-loop",
+          "title": "Stops when the same page keeps coming back",
+          "pass": true,
+          "problems": [],
+          "requests": 2,
+          "trace": [
+            "GET https://api.pagerduty.com/users?limit=100&offset=0 -> 200",
+            "GET https://api.pagerduty.com/users?limit=100&offset=100 -> 200"
+          ]
+        },
+        {
+          "id": "record-ceiling",
+          "title": "Reads all activity past the paging limit",
+          "pass": true,
+          "problems": [],
+          "requests": 119,
+          "trace": [
+            "GET https://api.pagerduty.com/log_entries?since=2026-10-16T12%3A00%3A00Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=4900 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-10-16T12%3A00%3A00Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=5000 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-10-16T12%3A00%3A00Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=5100 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-10-16T12%3A00%3A00Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=5200 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-10-16T12%3A00%3A00Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=5300 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-10-16T12%3A00%3A00Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=5400 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-10-16T12%3A00%3A00Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=5500 -> 200",
+            "GET https://api.pagerduty.com/log_entries?since=2026-10-16T12%3A00%3A00Z&until=2026-12-01T00%3A00%3A01Z&is_overview=false&time_zone=Etc%2FUTC&limit=100&offset=5600 -> 200"
+          ]
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "calls": [
+    {
+      "step": "choose pages",
+      "model": "claude-sonnet-5-6",
+      "outputTokens": 1599,
+      "usd": 0.0259745,
+      "seconds": 11.978,
+      "inputTokens": 85377
+    },
+    {
+      "step": "extract spec 1",
+      "model": "claude-sonnet-5-6",
+      "outputTokens": 6943,
+      "usd": 0.2528019,
+      "seconds": 42.219,
+      "inputTokens": 47676
+    },
+    {
+      "step": "generate code",
+      "model": "claude-sonnet-5-6",
+      "outputTokens": 18343,
+      "usd": 0.1992027,
+      "seconds": 106.828,
+      "inputTokens": 5628
+    }
+  ],
+  "codeHash": "2d3df1cf2bb1ec8048735a65d736f30c92dec2752754ebb3194bdc2d38211084"
+}

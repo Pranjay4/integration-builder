@@ -1,0 +1,118 @@
+{
+  "appName": "PagerDuty",
+  "apiBaseUrl": "https://api.pagerduty.com",
+  "auth": {
+    "headerName": "Authorization",
+    "headerFormat": "Token token=<API_KEY>",
+    "refreshNotes": "Static general access REST API key; the docs describe no expiry or refresh flow. An Admin or the Account Owner creates it under Integrations > Developer Tools > API Access Keys. Ask them to check 'Read-only API Key', which restricts the key to GET calls. The full key is displayed only once; if lost, it must be deleted and a new one created. A key can be disabled, re-enabled or deleted, so on a 401 ask the customer to check or replace the key. The header format must be followed precisely or the API returns 401.",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/authentication.md",
+      "quote": "Tokens should be sent in the request as part of an `Authorization` header, using this format:"
+    }
+  },
+  "requiredHeaders": [
+    {
+      "name": "Accept",
+      "value": "application/vnd.pagerduty+json;version=2"
+    }
+  ],
+  "endpoints": [
+    {
+      "purpose": "users",
+      "method": "GET",
+      "path": "/users",
+      "parameters": [
+        {
+          "name": "limit",
+          "howToUse": "Results per page. Send 100, the maximum; the default is 25."
+        },
+        {
+          "name": "offset",
+          "howToUse": "Start at 0 and increase by the page size while 'more' is true. offset + limit cannot exceed 10000, so with limit=100 the last valid offset is 9900."
+        }
+      ],
+      "responseNotes": "Users are in users[]. Use id as the join key, plus name, email, role, job_title and invitation_sent (true means the invitation is still outstanding). Paging fields are limit, offset, more and total (null by default). Do not send query or team_ids[], since they filter users out. The page lists an OAuth scope (users.read), but that applies only to scoped OAuth, not to the general access key used here.",
+      "scopes": [],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/users/list-users.md",
+        "quote": "List users of your PagerDuty account, optionally filtered by a search query."
+      }
+    },
+    {
+      "purpose": "usage",
+      "method": "GET",
+      "path": "/log_entries",
+      "parameters": [
+        {
+          "name": "since",
+          "howToUse": "Start of the time window, as an ISO 8601 date-time. Send an explicit UTC value, e.g. 2011-05-06T17:00Z."
+        },
+        {
+          "name": "until",
+          "howToUse": "End of the time window, as an ISO 8601 date-time in UTC. Keep it fixed for the whole run. If a window holds more than 10000 entries, split it into smaller since/until windows."
+        },
+        {
+          "name": "limit",
+          "howToUse": "Results per page. Send 100, the maximum; the default is 25."
+        },
+        {
+          "name": "offset",
+          "howToUse": "Start at 0 in each window and increase by the page size while 'more' is true. offset + limit cannot exceed 10000, so with limit=100 the last valid offset is 9900."
+        }
+      ],
+      "responseNotes": "Entries are in log_entries[]. Read id, type, created_at and actors[]. The former 'agent' field has been removed; actors[] lists everyone who took the action together. Each actor has an id and a type of user_reference, service_reference or integration_reference. Match actors with type user_reference to users[].id. Do not attribute usage from assignees[] (users assigned), user on notify_log_entry (user notified) or channel.notification.user. Some channel descriptions on the page still mention agent[type]; do not rely on it. Leave is_overview unsent, because true returns only a subset of entries, and leave team_ids[] unsent, because it filters results and needs the 'teams' ability. The page lists an OAuth scope (incidents.read), but that applies only to scoped OAuth, not to the general access key used here.",
+      "scopes": [],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/log-entries/list-log-entries.md",
+        "quote": "List all of the incident log entries across the entire account."
+      }
+    }
+  ],
+  "pagination": {
+    "description": "Classic offset pagination on both endpoints. Send limit=100 (maximum 100, default 25) and offset=0, then add the page size to offset until 'more' is false. offset + limit cannot exceed 10000, or the API responds with status 400. For /log_entries, if 'more' is still true when that ceiling is reached, split the since/until range into smaller windows and restart each at offset 0. Deduplicate entries by id across pages and windows. Cursor pagination is not listed as supported for either endpoint.",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/pagination.md",
+      "quote": "The `more` field will always be `true` or `false`, indicating whether there are more resources matching the query than present in the response (because of the request's `limit`)."
+    }
+  },
+  "rateLimit": {
+    "limit": "960 requests per minute per account API key. On HTTP 429, wait for the time in ratelimit-reset and retry. A 429 can occasionally arrive without the rate limit headers, so use a fallback backoff. The docs recommend making requests serially for a given token.",
+    "waitHeader": "ratelimit-reset",
+    "waitUnit": "seconds",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/rest-api-rate-limits.md",
+      "quote": "Each Account API Key is allowed 960 requests per minute."
+    }
+  },
+  "usage": {
+    "definition": "A user's usage is the number of distinct incident log entries (by id) in the time window where actors[] contains an item with type 'user_reference' and id equal to that user's id. This applies the customer's 'agent is that user' rule to the current API, where 'agent' has been removed and replaced by 'actors'. Count an entry once for each user in actors[], so an action taken jointly by two people counts once for each. Skip notify_log_entry, and never attribute an entry through assignees[], user or channel.notification.user, because being notified or assigned is not usage. An assign_log_entry still counts for the user who made the assignment, if that user is in actors[]. Users with no matching entries have usage 0.",
+    "limitations": [
+      "These docs include no direct usage or last-login endpoint, so usage is inferred from incident activity only.",
+      "It misses activity that creates no incident log entry, such as signing in, viewing incidents or dashboards, and changing schedules, services or account settings.",
+      "People who are on call, notified or assigned but take no action show zero usage, as the customer decided.",
+      "Actions attributed to a service or integration rather than a user are not credited to any person.",
+      "Because joint actions count once per actor, the sum of per-user counts can exceed the number of distinct log entries.",
+      "At most 10000 log entries can be retrieved per since/until window, so busy accounts need smaller windows.",
+      "At most 10000 users can be retrieved from an unfiltered /users listing."
+    ],
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/log-entries/list-log-entries.md",
+      "quote": "**Breaking change:** `agent` has been removed. Use `actors`, a list of everyone who took the action together."
+    }
+  },
+  "assumptions": [
+    "The customer's rule refers to a log entry's 'agent', which no longer exists. We assume matching any user in 'actors' is the intended equivalent, with joint actions credited in full to each person. Confirm this with the customer.",
+    "The docs do not say who appears in actors[] on a notify_log_entry. Skipping that type is our choice, to ensure being notified never counts.",
+    "The account is assumed to be in the US service region. EU accounts should use https://api.eu.pagerduty.com; the customer's web address contains 'eu' if they are in the EU region.",
+    "Neither endpoint page states a plan requirement. The REST API is available on all current pricing plans but not to some accounts on legacy plans, so confirm this if the customer is on a legacy plan.",
+    "The docs do not state the default date range when since/until are omitted, a maximum range, or whether the boundaries are inclusive. Always send both and deduplicate by id.",
+    "The docs do not state how long log entries are retained, so older windows may be incomplete.",
+    "The docs do not state the sort order of either list. Use an 'until' in the past so new entries do not shift offsets during paging.",
+    "The docs do not say whether deleted users appear in /users. Actor ids with no matching user should be reported separately rather than dropped silently.",
+    "The docs do not say whether actions made through the API or automation on a user's behalf list that user in actors[]. If they do, those actions will count as that person's usage.",
+    "No operation-specific rate limit is noted on either endpoint page, so only the general 960 requests per minute limit is assumed to apply.",
+    "No key expiry is documented; the key is assumed to work until it is disabled or deleted."
+  ]
+}

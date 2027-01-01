@@ -1,0 +1,23 @@
+{
+  "app": "Calendly",
+  "model": "claude-opus-5-6",
+  "round": 1,
+  "outcome": "passed",
+  "error": null,
+  "firstTry": "12/12",
+  "repairs": 0,
+  "failures": [
+    []
+  ],
+  "rejectedClaims": 0,
+  "pages": 12,
+  "extra": 5,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-opus-5-6"
+  ],
+  "calls": 3,
+  "minutes": 15.449399999999999,
+  "usd": 0.9443728,
+  "outputTokens": 21251
+}

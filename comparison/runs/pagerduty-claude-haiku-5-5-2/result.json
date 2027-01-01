@@ -1,0 +1,23 @@
+{
+  "app": "PagerDuty",
+  "model": "claude-haiku-5-5",
+  "round": 2,
+  "outcome": "passed",
+  "error": null,
+  "firstTry": "13/13",
+  "repairs": 0,
+  "failures": [
+    []
+  ],
+  "rejectedClaims": 0,
+  "pages": 11,
+  "extra": 5,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-haiku-5-5"
+  ],
+  "calls": 3,
+  "minutes": 5.243933333333333,
+  "usd": 0.05661054,
+  "outputTokens": 78032
+}

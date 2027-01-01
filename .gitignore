@@ -1,0 +1,15 @@
+node_modules
+.env*
+.vercel
+.DS_Store
+# built by `node demo/build.ts`
+demo/site
+# files to send, copied from docs and video
+submission
+# new builds; the recorded ones below are used by the demo and the Figma screens
+runs/*
+!runs/2026-12-30T19-31-08-640Z
+!runs/2026-12-31T05-23-52-387Z
+!runs/2026-12-31T07-08-01-897Z
+!runs/2026-12-31T07-11-50-020Z
+!runs/2027-01-01T10-42-58-705Z

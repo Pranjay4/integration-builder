@@ -1,0 +1,117 @@
+{
+  "appName": "PagerDuty",
+  "apiBaseUrl": "https://api.pagerduty.com",
+  "auth": {
+    "headerName": "Authorization",
+    "headerFormat": "Token token=<API_KEY>",
+    "refreshNotes": "Static general access REST API key; the docs describe no expiry or refresh flow for it. An Admin or the Account Owner creates it under Integrations > Developer Tools > API Access Keys, and should check 'Read-only API Key' to restrict it to GET calls. The key is displayed in full only once; if lost, it must be deleted and a new one created. Keys can be disabled, re-enabled or deleted. On 401, do not retry: ask the customer to check or replace the key.",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/users/list-users.md",
+      "quote": "The API Key with format `Token token=<API_KEY>`"
+    }
+  },
+  "requiredHeaders": [
+    {
+      "name": "Accept",
+      "value": "application/vnd.pagerduty+json;version=2"
+    }
+  ],
+  "endpoints": [
+    {
+      "purpose": "users",
+      "method": "GET",
+      "path": "/users",
+      "parameters": [
+        {
+          "name": "limit",
+          "howToUse": "Results per page. Send 100, the maximum; the default is 25."
+        },
+        {
+          "name": "offset",
+          "howToUse": "Start at 0 and advance by the returned limit while more is true. offset + limit cannot exceed 10000, or the API responds with 400."
+        }
+      ],
+      "responseNotes": "Users are in users[]. Use id as the join key, plus name, email, role, job_title, invitation_sent (true means an outstanding invitation) and teams[]. Pagination fields are limit, offset, more and total (null by default, not needed). No last-login or last-active field is documented. The page lists the scope users.read for scoped OAuth only; it does not apply to the general access API key used here.",
+      "scopes": [],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/users/list-users.md",
+        "quote": "GET https://api.pagerduty.com/users"
+      }
+    },
+    {
+      "purpose": "usage",
+      "method": "GET",
+      "path": "/log_entries",
+      "parameters": [
+        {
+          "name": "since",
+          "howToUse": "Start of the time window, as an ISO 8601 date-time. Always send it."
+        },
+        {
+          "name": "until",
+          "howToUse": "End of the time window, as an ISO 8601 date-time. Always send it, fixed for the whole run, so pages do not shift as new entries arrive."
+        },
+        {
+          "name": "limit",
+          "howToUse": "Results per page. Send 100, the maximum; the default is 25."
+        },
+        {
+          "name": "offset",
+          "howToUse": "Start at 0 and advance by the returned limit while more is true. offset + limit cannot exceed 10000; if a window holds more entries than that, split it into smaller since/until ranges and restart at offset 0 for each."
+        }
+      ],
+      "responseNotes": "Entries are in log_entries[]. Read id (for de-duplication), type, created_at, agent.id and agent.type. Count an entry only when agent.type is user_reference, and join agent.id to users[].id. agent.type can also be service_reference or integration_reference; ignore those. Do not count from assignees[] (assigned users) or from user on notify_log_entry (the notified user). Leave is_overview unsent: its default is false, and true returns only a subset of entries. The page lists the scope incidents.read for scoped OAuth only; it does not apply to the general access API key used here.",
+      "scopes": [],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/log-entries/list-log-entries.md",
+        "quote": "GET https://api.pagerduty.com/log_entries"
+      }
+    }
+  ],
+  "pagination": {
+    "description": "Both endpoints use classic offset pagination. Send limit=100 (default 25, maximum 100) and offset starting at 0; increase offset by the returned limit until more is false. The sum of offset and limit cannot exceed 10000, or the API responds with 400. For log entries, split the time window into smaller since/until ranges to stay under that cap, and de-duplicate by entry id.",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/pagination.md",
+      "quote": "If `true`, you may want to make subsequent requests with a different `offset` until `more` is `false` in order to retrieve all of the resources."
+    }
+  },
+  "rateLimit": {
+    "limit": "960 requests per minute per account (general access) API key. Exceeding it returns HTTP 429. Make requests serially for a given key.",
+    "waitHeader": "ratelimit-reset",
+    "waitUnit": "seconds",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/rest-api-rate-limits.md",
+      "quote": "Each Account API Key is allowed 960 requests per minute."
+    }
+  },
+  "usage": {
+    "definition": "For each user, the number of unique incident log entries created in the time window whose agent.type is user_reference and whose agent.id equals the user's id. Being notified or assigned is not usage: ignore assignees[] and the notified user, and skip notify_log_entry. An assign_log_entry counts only for the user who is its agent. Users with no matching entries have a usage of 0.",
+    "limitations": [
+      "This is a proxy: neither endpoint documents logins, last-active times, page views or app sessions.",
+      "It covers incident activity only. Work outside incidents, such as editing schedules, services or settings, is missed.",
+      "People who are on call, notified or assigned but take no action show 0, as do people who only view PagerDuty.",
+      "Actions whose agent is a service or integration are not credited to any person, even if a person prompted them.",
+      "It counts log entries, not distinct actions or time spent.",
+      "Entries whose agent is not in the current user list cannot be matched to a listed user."
+    ],
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/log-entries/list-log-entries.md",
+      "quote": "One of: `user_reference`, `service_reference`, `integration_reference`."
+    }
+  },
+  "assumptions": [
+    "Region: the base URL is for US accounts. EU accounts (with 'eu' in their PagerDuty web address) should use https://api.eu.pagerduty.com, so the integration should ask for or detect the region.",
+    "Plan: neither endpoint page states a plan requirement. The API key page says the REST API is available to all accounts on current pricing plans but not to some accounts on legacy plans, without naming them.",
+    "A read-only general access key is assumed to be enough, because both calls are GET and account tokens have access to all of the data on an account.",
+    "The docs do not say whether the agent of a notify_log_entry can be the notified user. The spec skips that entry type, because the customer decided being notified is not usage.",
+    "The docs do not say whether one action can create several log entries. Each entry is counted, as the customer decided.",
+    "The docs do not state a maximum since/until range, the default range when they are omitted, whether the bounds are inclusive, or how long log entries are retained. Send both, and de-duplicate by id across split windows.",
+    "The docs do not state the sort order of either list, so the integration should not rely on one.",
+    "The docs do not say whether deleted users appear in /users or how they appear as agents. Unmatched agent ids should be reported separately.",
+    "Accounts with more than 10000 users cannot be fully listed by plain offset pagination. The docs suggest filtering, but do not show a filter that is guaranteed to cover every user.",
+    "The docs say a 429 may arrive without rate limit headers but give no wait time for that case. Use a fallback backoff chosen by the integration.",
+    "No context endpoint is included, because the provided docs do not contain one for account or organization details and neither required call needs it."
+  ]
+}

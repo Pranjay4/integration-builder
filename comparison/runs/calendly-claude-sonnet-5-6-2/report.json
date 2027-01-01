@@ -1,0 +1,429 @@
+{
+  "docsUrl": "https://developer.calendly.com/api-docs/4b402d5ab3edd-calendly-developer",
+  "status": "passed",
+  "app": "Calendly",
+  "summary": "Reads your Calendly organization's current members (name, email, role) and its active scheduled meetings. For each member, it counts meetings starting in the chosen period that list them, and shows the latest start time. It only reads data. Connect it with an organization admin or owner account.\n\nIt cannot see logins, link sharing, setup activity, attendance or former members' usage. Cancelled meetings are not counted. Meetings booked during the period but starting outside it are missed. A period reaching into the future includes upcoming meetings. An organization with no members produces an empty report.",
+  "policy": {
+    "hosts": [
+      "api.calendly.com"
+    ],
+    "paths": [
+      "/users/me",
+      "/organization_memberships",
+      "/scheduled_events"
+    ]
+  },
+  "scopes": [
+    "users:read",
+    "organizations:read",
+    "scheduled_events:read"
+  ],
+  "rejectedClaims": [],
+  "attempts": [
+    {
+      "dir": "comparison/runs/calendly-claude-sonnet-5-6-2/attempt-1",
+      "issues": [],
+      "tests": [
+        {
+          "id": "users",
+          "title": "Lists every user across pages",
+          "pass": true,
+          "problems": [],
+          "requests": 12,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "Computes usage: what counts, former users and inactive users",
+          "pass": true,
+          "problems": [],
+          "requests": 20,
+          "trace": [
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20 -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzoyMA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzo0MA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzoxNDA -> 200"
+          ]
+        },
+        {
+          "id": "empty",
+          "title": "Handles an organization with no users or activity",
+          "pass": false,
+          "problems": [
+            "threw PERMISSION: Usage needs a Calendly connection made by an organization admin or owner."
+          ],
+          "requests": 2,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20 -> 200"
+          ]
+        },
+        {
+          "id": "expired-token",
+          "title": "Refreshes an expired token once and continues",
+          "pass": true,
+          "problems": [],
+          "requests": 13,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "revoked-token",
+          "title": "Stops when the token is revoked",
+          "pass": true,
+          "problems": [],
+          "requests": 2,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 401",
+            "GET https://api.calendly.com/users/me -> 401"
+          ]
+        },
+        {
+          "id": "missing-scope",
+          "title": "Reports missing permission without retrying",
+          "pass": true,
+          "problems": [],
+          "requests": 13,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoyMDA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20 -> 403"
+          ]
+        },
+        {
+          "id": "rate-limit",
+          "title": "Waits out a rate limit using the documented header",
+          "pass": true,
+          "problems": [],
+          "requests": 13,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "server-blip",
+          "title": "Recovers from a brief server error",
+          "pass": true,
+          "problems": [],
+          "requests": 14,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "server-down",
+          "title": "Gives up cleanly when the server stays down",
+          "pass": true,
+          "problems": [],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500"
+          ]
+        },
+        {
+          "id": "bad-record",
+          "title": "Skips one malformed user and keeps going",
+          "pass": true,
+          "problems": [],
+          "requests": 12,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "bad-body",
+          "title": "Rejects an HTML page where JSON was expected",
+          "pass": true,
+          "problems": [],
+          "requests": 1,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200"
+          ]
+        },
+        {
+          "id": "cursor-loop",
+          "title": "Stops when the same page keeps coming back",
+          "pass": true,
+          "problems": [],
+          "requests": 3,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FR36HE325JXSXGNLQ&count=20&page_token=bzox -> 200"
+          ]
+        }
+      ],
+      "passed": false
+    },
+    {
+      "dir": "comparison/runs/calendly-claude-sonnet-5-6-2/attempt-2",
+      "issues": [],
+      "tests": [
+        {
+          "id": "users",
+          "title": "Lists every user across pages",
+          "pass": true,
+          "problems": [],
+          "requests": 12,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "Computes usage: what counts, former users and inactive users",
+          "pass": true,
+          "problems": [],
+          "requests": 19,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoyMDA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20 -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzoyMA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzo0MA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20&page_token=bzoxMjA -> 200"
+          ]
+        },
+        {
+          "id": "empty",
+          "title": "Handles an organization with no users or activity",
+          "pass": true,
+          "problems": [],
+          "requests": 2,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20 -> 200"
+          ]
+        },
+        {
+          "id": "expired-token",
+          "title": "Refreshes an expired token once and continues",
+          "pass": true,
+          "problems": [],
+          "requests": 13,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "revoked-token",
+          "title": "Stops when the token is revoked",
+          "pass": true,
+          "problems": [],
+          "requests": 2,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 401",
+            "GET https://api.calendly.com/users/me -> 401"
+          ]
+        },
+        {
+          "id": "missing-scope",
+          "title": "Reports missing permission without retrying",
+          "pass": true,
+          "problems": [],
+          "requests": 13,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoyMDA -> 200",
+            "GET https://api.calendly.com/scheduled_events?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&min_start_time=2026-08-31T23%3A59%3A59.000000Z&max_start_time=2026-12-01T00%3A00%3A01.000000Z&status=active&sort=start_time%3Aasc&count=20 -> 403"
+          ]
+        },
+        {
+          "id": "rate-limit",
+          "title": "Waits out a rate limit using the documented header",
+          "pass": true,
+          "problems": [],
+          "requests": 13,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "server-blip",
+          "title": "Recovers from a brief server error",
+          "pass": true,
+          "problems": [],
+          "requests": 14,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "server-down",
+          "title": "Gives up cleanly when the server stays down",
+          "pass": true,
+          "problems": [],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500"
+          ]
+        },
+        {
+          "id": "bad-record",
+          "title": "Skips one malformed user and keeps going",
+          "pass": true,
+          "problems": [],
+          "requests": 12,
+          "trace": [
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo2MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzo4MA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxMjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxNjA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoxODA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "bad-body",
+          "title": "Rejects an HTML page where JSON was expected",
+          "pass": true,
+          "problems": [],
+          "requests": 1,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200"
+          ]
+        },
+        {
+          "id": "cursor-loop",
+          "title": "Stops when the same page keeps coming back",
+          "pass": true,
+          "problems": [],
+          "requests": 3,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FUY4TOTKTFJ4T4WDG&count=20&page_token=bzox -> 200"
+          ]
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "calls": [
+    {
+      "step": "choose pages",
+      "model": "claude-sonnet-5-6",
+      "outputTokens": 944,
+      "usd": 0.0117342,
+      "seconds": 8.21,
+      "inputTokens": 8435
+    },
+    {
+      "step": "extract spec 1",
+      "model": "claude-sonnet-5-6",
+      "outputTokens": 6712,
+      "usd": 0.0738436,
+      "seconds": 40.832,
+      "inputTokens": 52729
+    },
+    {
+      "step": "generate code",
+      "model": "claude-sonnet-5-6",
+      "outputTokens": 16985,
+      "usd": 0.1859467,
+      "seconds": 95.767,
+      "inputTokens": 5709
+    },
+    {
+      "step": "repair 1",
+      "model": "claude-sonnet-5-6",
+      "outputTokens": 11149,
+      "usd": 0.1542467,
+      "seconds": 60.575,
+      "inputTokens": 12374
+    }
+  ],
+  "codeHash": "e74d65b410d2e86149f43a9926e4f1613fb507ceeee26f73fe93d9ea7b43d883"
+}

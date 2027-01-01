@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Stage</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;width:1280px;height:720px;overflow:hidden;background:#101418;color:#fff;font-family:Manrope}
+iframe,#card{position:absolute;left:0;top:0;width:1280px;height:632px;border:0;background:#fff}
+#card{background:#ffd84a;color:#101418;padding:0 96px;display:none;flex-direction:column;justify-content:center}
+#card h1{font-size:62px;line-height:1.08;letter-spacing:-.03em;margin:0}#card h2{font-size:44px;letter-spacing:-.025em;margin:0 0 26px}#card p{font-size:22px;margin:22px 0 0}
+#card table{border-collapse:collapse;font-size:27px;width:100%}#card td,#card th{text-align:left;padding:15px 0;border-bottom:2px solid #101418}#card th{font-size:19px}#card td:first-child{font-weight:800}
+#card ul{font-size:30px;line-height:1.75;margin:0;padding-left:32px}
+#cap{position:absolute;left:0;right:0;top:632px;height:88px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;font-weight:500;line-height:1.35;padding:0 110px}
+#mouse{position:absolute;left:0;top:0;width:26px;height:26px;transition:transform .7s cubic-bezier(.3,.1,.2,1);transform:translate(1040px,560px);z-index:9;filter:drop-shadow(0 1px 2px #0006)}
+#mouse.hit svg{transform:scale(.78)}#mouse svg{transition:transform .12s;transform-origin:0 0}
+</style>
+<iframe id="app"></iframe><div id="card"></div><div id="cap"></div>
+<div id="mouse"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 2l17 12-8 1.200 4.500 8-3.500 1.800-4.300-8L3 22z" fill="#101418" stroke="#fff" stroke-width="1.800"/></svg></div>
+<script>
+const app = document.getElementById('app'), mouse = document.getElementById('mouse'), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const doc = () => app.contentDocument;
+const find = (sel, text) => { const e = [...doc().querySelectorAll(sel)].find((x) => !text || x.textContent.includes(text)); if (!e) throw new Error(`not on screen: ${sel} ${text ?? ''}`); return e; };
+const until = async (sel) => { for (let i = 0; i < 200; i++) { if (doc()?.querySelector(sel)) return; await sleep(50); } throw new Error(`never appeared: ${sel}`); };
+const glide = async (y) => { const w = app.contentWindow, from = w.scrollY, n = 36; for (let i = 1; i <= n; i++) { const t = i / n; w.scrollTo({ top: from + (y - from) * (t < .5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2), behavior: 'instant' }); await sleep(20); } };
+const scroll = (sel, gap = 60) => glide(Math.max(0, app.contentWindow.scrollY + find(sel).getBoundingClientRect().top - gap));
+async function point(sel, text) {
+  const e = typeof sel === 'string' ? find(sel, text) : sel; let r = e.getBoundingClientRect();
+  if (r.top < 20 || r.bottom > 615) { await glide(Math.max(0, app.contentWindow.scrollY + r.top - 260)); r = e.getBoundingClientRect(); }
+  mouse.style.transform = `translate(${Math.min(r.left + Math.min(r.width * .6, 220), 1230)}px,${r.top + Math.min(r.height * .55, 60)}px)`; await sleep(750); return e;
+}
+async function click(sel, text) { const e = await point(sel, text); mouse.className = 'hit'; await sleep(130); mouse.className = ''; e.click(); await sleep(200); }
+async function type(sel, text) { const e = await point(sel); e.focus(); for (const c of text) { e.value += c; e.dispatchEvent(new Event('input')); await sleep(220); } }
+async function setup(s) {
+  if (s.card) { card.innerHTML = s.card; card.style.display = 'flex'; mouse.style.display = 'none'; }
+  else { app.src = `index.html#${s.hash}`; await until(s.ready); await app.contentDocument.fonts.ready; }
+  await document.fonts.load('500 22px Manrope'); await sleep(500);
+}
+Object.assign(window, { sleep, until, scroll, point, click, type });
+const line = (text, act) => { cap.textContent = text; window.failed ??= null; if (act) new Function('return (async()=>{' + act + '})')().call().catch((e) => (window.failed = e.message)); };
+</script>

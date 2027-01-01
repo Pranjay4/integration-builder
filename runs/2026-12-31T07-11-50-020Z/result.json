@@ -1,0 +1,30 @@
+{
+  "app": "PagerDuty",
+  "model": "claude-haiku-5-5",
+  "round": 1,
+  "outcome": "passed",
+  "error": null,
+  "firstTry": "8/13",
+  "repairs": 1,
+  "failures": [
+    [
+      "users: 209 records missing or wrong. First: expected {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":\"owner\"}, got {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":null}",
+      "expired-token: 209 records missing or wrong. First: expected {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":\"owner\"}, got {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":null}",
+      "rate-limit: 209 records missing or wrong. First: expected {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":\"owner\"}, got {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":null}",
+      "server-blip: 209 records missing or wrong. First: expected {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":\"owner\"}, got {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":null}",
+      "bad-record: 208 records missing or wrong. First: expected {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":\"owner\"}, got {\"externalId\":\"PVUMWHH0\",\"email\":\"person0@example.com\",\"name\":\"Test Person 0\",\"role\":null}"
+    ],
+    []
+  ],
+  "rejectedClaims": 0,
+  "pages": 12,
+  "extra": 5,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-haiku-5-5"
+  ],
+  "calls": 4,
+  "minutes": 6.374166666666667,
+  "usd": 0.08124909,
+  "outputTokens": 99253
+}

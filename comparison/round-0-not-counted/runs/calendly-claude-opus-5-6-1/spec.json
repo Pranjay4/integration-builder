@@ -1,0 +1,146 @@
+{
+  "appName": "Calendly",
+  "apiBaseUrl": "https://api.calendly.com",
+  "auth": {
+    "headerName": "Authorization",
+    "headerFormat": "Bearer <token>",
+    "refreshNotes": "OAuth access tokens expire after 2 hours (expires_in 7200). Refresh with POST https://auth.calendly.com/oauth/token, Content-Type application/x-www-form-urlencoded, body grant_type=refresh_token, refresh_token and client_id. Server apps also send HTTP Basic auth with client_id as username and client_secret as password. Refresh tokens do not expire until used, but are single-use: every successful call returns a new access_token and refresh_token, so overwrite the stored refresh token immediately and never reuse the old one. The documented enforcement deadline for this rotation was August 31, 2026. On 400/401 (invalid_grant), clear the tokens and ask the user to reauthorize. At most 8 OAuth tokens per user can be requested within 1 minute. Initial authorization requires PKCE with S256. A personal access token uses the same Bearer header and suits an internal, single-account integration; OAuth is required for multiple accounts. Request scopes users:read, organizations:read and scheduled_events:read.",
+    "evidence": {
+      "sourceUrl": "https://developer.calendly.com/api-docs/calendly-api/users/get-current-user.md",
+      "quote": "`Authorization` header (bearer token, required) — OAuth 2.0"
+    }
+  },
+  "requiredHeaders": [],
+  "endpoints": [
+    {
+      "purpose": "context",
+      "method": "GET",
+      "path": "/users/me",
+      "parameters": [],
+      "responseNotes": "Single object under `resource`. Use `resource.current_organization` (organization URI) as the `organization` parameter in the other calls, and `resource.uri` to find the connected user's own membership and check that its role is admin or owner.",
+      "scopes": [
+        "users:read"
+      ],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://developer.calendly.com/api-docs/calendly-api/users/get-current-user.md",
+        "quote": "Returns basic information about your user account."
+      }
+    },
+    {
+      "purpose": "users",
+      "method": "GET",
+      "path": "/organization_memberships",
+      "parameters": [
+        {
+          "name": "organization",
+          "howToUse": "Full organization URI from `resource.current_organization`, URL-encoded. Returns all users that belong to the organization."
+        },
+        {
+          "name": "count",
+          "howToUse": "Rows per page. Integer, default 20. No maximum is stated on this page."
+        },
+        {
+          "name": "page_token",
+          "howToUse": "Omit on the first request, then send `pagination.next_page_token` from the previous response until it is null."
+        }
+      ],
+      "responseNotes": "`collection[]` holds memberships: `uri`, `role` (user, admin, owner), `organization`, `created_at`, `updated_at`, and an embedded `user` with `uri`, `name`, `email`, `slug`, `timezone`, `created_at`, `updated_at` and others. Use `user.uri` as the stable user key and join key. The top-level `created_at` is the membership's creation time; `user.created_at` is the user record's. There is no last-login or last-active field.",
+      "scopes": [
+        "organizations:read"
+      ],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://developer.calendly.com/api-docs/calendly-api/organizations/list-organization-memberships.md",
+        "quote": "`organization` to look up all users that belong to the organization"
+      }
+    },
+    {
+      "purpose": "usage",
+      "method": "GET",
+      "path": "/scheduled_events",
+      "parameters": [
+        {
+          "name": "organization",
+          "howToUse": "Full organization URI, URL-encoded. Returns events for the whole organization; the connected user must be an organization admin or owner."
+        },
+        {
+          "name": "min_start_time",
+          "howToUse": "Window start, in UTC, formatted like 2020-01-02T03:04:05.678123Z. Includes events with start times after this time."
+        },
+        {
+          "name": "max_start_time",
+          "howToUse": "Window end, in UTC, same format. Includes events with start times prior to this time."
+        },
+        {
+          "name": "status",
+          "howToUse": "Send `active` to exclude canceled events. Allowed values: active, canceled."
+        },
+        {
+          "name": "count",
+          "howToUse": "Rows per page. Integer, default 20. No maximum is stated on this page."
+        },
+        {
+          "name": "page_token",
+          "howToUse": "Omit on the first request, then send `pagination.next_page_token` from the previous response until it is null."
+        }
+      ],
+      "responseNotes": "`collection[]` holds events with `uri`, `status`, `start_time`, `end_time`, `created_at`, `event_type`, `invitees_counter` and `event_memberships[]`. Attribute each event to every `event_memberships[].user` (user URI) and join to `user.uri` from the memberships list. One event can have several memberships, so per-user counts can add up to more than the number of events. Deduplicate events by `uri`. A 403 means insufficient permission or a missing scope.",
+      "scopes": [
+        "scheduled_events:read"
+      ],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://developer.calendly.com/api-docs/calendly-api/scheduled-events/list-scheduled-events.md",
+        "quote": "Pass `organization` parameter to return events for that organization (requires admin/owner privilege)"
+      }
+    }
+  ],
+  "pagination": {
+    "description": "Keyset (cursor) pagination on both collection endpoints. Each response has a `pagination` object with `count`, `next_page` (full URL), `previous_page`, `next_page_token` and `previous_page_token`. Send `next_page_token` as `page_token` with the same filters, and stop when `next_page_token` / `next_page` is null. `count` defaults to 20. GET /users/me is not paginated.",
+    "evidence": {
+      "sourceUrl": "https://developer.calendly.com/api-docs/overview/api/api-conventions.md",
+      "quote": "If there are more resources than what has been returned, the `next_page` attribute will contain the URL to the next page of resources; otherwise, `next_page` will be `null`"
+    }
+  },
+  "rateLimit": {
+    "limit": "500 requests per user per minute on paid plans; 50 requests per user per minute on the Free plan. Exceeding it returns HTTP 429. All responses also include X-RateLimit-Limit and X-RateLimit-Remaining.",
+    "waitHeader": "X-RateLimit-Reset",
+    "waitUnit": "seconds until the limit resets (typically 60)",
+    "evidence": {
+      "sourceUrl": "https://developer.calendly.com/api-docs/overview/rate-limits.md",
+      "quote": "| Paid Plans   | 500 requests per user per minute |"
+    }
+  },
+  "usage": {
+    "definition": "No direct per-user usage endpoint appears in the provided docs, so scheduled meetings are the proxy. A user's usage is the number of distinct active (non-canceled) scheduled events whose start_time falls in the window and whose event_memberships[] contains that user's URI. Users from the memberships list with no matching event have usage 0. The latest matching start_time can be reported as the most recent meeting in the window, not as a last login.",
+    "limitations": [
+      "Does not capture logins, page views, or time spent in Calendly.",
+      "Does not capture configuration or admin work such as editing event types, availability, routing forms or organization settings. A user who only does this shows zero usage.",
+      "The window filters on when the meeting starts, not when it was booked. There is no created_at filter, so a meeting booked in the window but starting later is missed, and one booked earlier but starting in the window is counted.",
+      "Events are normally booked by invitees, so a count shows that a user's calendar is being booked, not that the user took any action.",
+      "Canceled events are excluded by status=active. To count them, make a second pass with status=canceled.",
+      "If the window extends into the future, it includes meetings that have not happened yet.",
+      "The organization-wide query requires the connected user to be an organization admin or owner.",
+      "The activity log (GET /activity_log_entries, scope activity_log:read) records actions by actor and would be a broader measure, but it requires an Enterprise subscription, so it is left out."
+    ],
+    "evidence": {
+      "sourceUrl": "https://developer.calendly.com/api-docs/calendly-api/scheduled-events/list-scheduled-events.md",
+      "quote": "Include events with start times after this time"
+    }
+  },
+  "assumptions": [
+    "The pages for the three chosen endpoints state no plan requirement, unlike the activity log page. This is taken to mean they work on every plan, but the docs do not say so explicitly.",
+    "No maximum for `count` is stated on the endpoint pages. Use the default of 20 or confirm a higher value by testing.",
+    "The docs do not say whether min_start_time and max_start_time include events starting exactly at the boundary. The wording (\"after\", \"prior to\") suggests they do not; test this before relying on adjacent windows.",
+    "No maximum window length or history retention limit for scheduled events is stated.",
+    "event_memberships is described only as \"Event membership list\" with user references. It is assumed to list the Calendly users hosting the event, including co-hosts.",
+    "The docs do not state which role is needed to list all organization memberships. An admin or owner connection is assumed because the scheduled events query needs one.",
+    "It is assumed the memberships list covers current members only and excludes pending invitations, which have a separate endpoint. The docs do not confirm this.",
+    "It is not stated whether an organization query returns events of users who have since left. Events for user URIs not in the memberships list should be ignored or reported separately.",
+    "The docs do not say whether filters must be repeated with page_token. Resending the same filters is assumed safe, since a sample next_page URL carries its filter alongside the token.",
+    "The token endpoint page tells callers to include client_id in the body, but its web refresh-token schema omits it. Sending client_id in the body as well as Basic auth is assumed to be accepted.",
+    "Personal access token expiry is not covered in the provided pages.",
+    "The rate limit is described as per user. It is assumed this means the user who owns the access token, so all calls from one connection share one limit."
+  ]
+}

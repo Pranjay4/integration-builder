@@ -1,0 +1,130 @@
+{
+  "appName": "PagerDuty",
+  "apiBaseUrl": "https://api.pagerduty.com",
+  "auth": {
+    "headerName": "Authorization",
+    "headerFormat": "Bearer {access_token}",
+    "refreshNotes": "Get a user token with the authorization code flow (authorize: https://identity.pagerduty.com/oauth/authorize, token: https://identity.pagerduty.com/oauth/token). Scoped OAuth always requires PKCE. The authorizing user should be an admin or account owner, because /audit/records is restricted to those roles or global API tokens. To refresh, POST to the token endpoint as application/x-www-form-urlencoded with grant_type=refresh_token, client_id, client_secret (omitted for Scoped OAuth clients without a secret) and refresh_token. Each refresh returns a new access token and a new refresh token; store the new refresh token and use it next time. Schedule refreshes from the returned expires_in value. Classic User OAuth lifetimes are 30 days (access), 210 days (refresh) and a 3-year rolling refresh window. Classic non-confidential clients cannot refresh. If an invalid scope is requested, no error is returned and only partial scopes are granted, so check the scope field in the token response. Alternative: an account API token, which an account administrator can create as read-only, sent as 'Authorization: Token token={api_token}'; the docs describe no refresh flow for it.",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/oauth-functionality.md",
+      "quote": "Authorization: Bearer pdus+_EXAMPLE_KEY_ID_EXAMPLE_TOKEN"
+    }
+  },
+  "requiredHeaders": [
+    {
+      "name": "Accept",
+      "value": "application/vnd.pagerduty+json;version=2"
+    }
+  ],
+  "endpoints": [
+    {
+      "purpose": "users",
+      "method": "GET",
+      "path": "/license_allocations",
+      "parameters": [
+        {
+          "name": "limit",
+          "howToUse": "Results per page. Send 100, the maximum in the general pagination docs (default 25). This endpoint's own page does not state a maximum."
+        },
+        {
+          "name": "offset",
+          "howToUse": "Start at 0 and increase by the limit echoed in the response while more is true. offset + limit cannot exceed 10000, or the API responds with status 400."
+        }
+      ],
+      "responseNotes": "Rows are in license_allocations[]. Use license_allocations[].user.id as the user key and user.summary as the display label (nullable, often identical to name). license.name, license.role_group (FullUser or Stakeholder) and allocated_at are also available. No email field is documented. Deduplicate by user.id. Paging fields are offset, limit, more and total. This is the only supplied endpoint page that returns a list of users, and it lists users who have a license allocated.",
+      "scopes": [
+        "licenses.read"
+      ],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/licenses/list-license-allocations.md",
+        "quote": "List the Licenses allocated to Users within your Account"
+      }
+    },
+    {
+      "purpose": "usage",
+      "method": "GET",
+      "path": "/audit/records",
+      "parameters": [
+        {
+          "name": "since",
+          "howToUse": "Start of the window as an ISO 8601 date-time. Always send it; the default is the past 24 hours."
+        },
+        {
+          "name": "until",
+          "howToUse": "End of the window as an ISO 8601 date-time. May not be more than 31 days after since, so split longer windows into chunks of 31 days or less and deduplicate by records[].id. Defaults to now."
+        },
+        {
+          "name": "actor_type",
+          "howToUse": "Send user_reference to return only records whose actor is a user, leaving out API key and app actors."
+        },
+        {
+          "name": "limit",
+          "howToUse": "Results per page. This endpoint's page does not state a maximum; send 100 and rely on the limit echoed in the response, which is the lower of the requested value and the API's maximum."
+        },
+        {
+          "name": "cursor",
+          "howToUse": "Omit on the first request. Then send next_cursor from the previous response, keeping the other parameters the same, until next_cursor is null."
+        }
+      ],
+      "responseNotes": "STAND-IN ONLY: these are configuration changes, not the incident log entries the customer asked to count. Rows are in records[], sorted newest to oldest by execution_time. Match records[].actors[].id, where type is user_reference, to license_allocations[].user.id, and count each records[].id once per user. actors can be null or missing; do not attribute those records to anyone, and do not use root_resource, which is the item changed rather than the person acting. method.type identity_provider means an identity provider acted on behalf of a user, so exclude those records from personal activity. action holds the type of change.",
+      "scopes": [
+        "audit_records.read"
+      ],
+      "planRequirement": "Requires a PagerDuty pricing plan with the \"Audit Trail\" feature. Access is limited to admins, account owners or global API tokens. HTTP 402 means the account lacks the required ability.",
+      "evidence": {
+        "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/audit/list-audit-records.md",
+        "quote": "List audit trail records matching provided query params or default criteria."
+      }
+    }
+  ],
+  "pagination": {
+    "description": "Two styles. /license_allocations uses classic offset pagination: send limit (default 25, maximum 100) and offset, and continue with a higher offset until more is false. offset + limit cannot exceed 10000. total is null by default and is not needed to page. /audit/records uses cursor pagination: pass next_cursor from each response as the cursor parameter on the next request until next_cursor is null.",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/pagination.md",
+      "quote": "The next set of results can be obtained by providing the `next_cursor` value from the previous request in a `cursor` query parameter on the subsequent request."
+    }
+  },
+  "rateLimit": {
+    "limit": "960 requests per minute per app, per user it acts as, for user OAuth tokens. App OAuth tokens get 960 per minute per account, and account API keys get 960 per minute per key. Individual endpoints may add their own limits. Exceeding a limit returns HTTP 429, which in exceptional cases arrives without the rate limit headers, so keep a fallback backoff.",
+    "waitHeader": "ratelimit-reset",
+    "waitUnit": "seconds",
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/rest-api-rate-limits.md",
+      "quote": "Each PagerDuty App is allowed 960 requests per minute per User it is authorized to act as."
+    }
+  },
+  "usage": {
+    "definition": "Required by the customer: the number of incident log entries in the time window whose agent is the user, not counting being notified or assigned. The supplied docs contain no endpoint page for incident log entries, so this spec CANNOT deliver that metric. Closest available stand-in: the number of audit records in the window where the user is an actor (actors[].type user_reference), excluding records with method.type identity_provider. Label it 'configuration changes', never 'incident actions', and do not ship it as the customer's metric without their approval.",
+    "limitations": [
+      "The stand-in does not meet the customer's definition. The resource type filter lists users, teams, schedules, escalation policies, services and IP allow lists, but not incidents, so work done on incidents is not expected to be counted.",
+      "A responder who handles many incidents but changes no configuration would show zero. An administrator who never works on incidents could show a high count. Zero does not prove that a user is inactive.",
+      "Audit records cover create, update and delete actions. Viewing, signing in, and being notified or assigned are not covered.",
+      "Accounts without the Audit Trail feature, or connections made by someone who is not an admin or account owner, cannot get this data. Report usage as unavailable in those cases, not zero.",
+      "Each request covers at most 31 days, so longer windows need several requests.",
+      "Records with no listed actor cannot be attributed to a user.",
+      "POST /analytics/metrics/users/all was rejected because it returns account-wide totals, not per-user activity, and needs the analytics.write scope. GET /users/{id}/sessions was rejected because it is deprecated and shows active sessions, not actions."
+    ],
+    "evidence": {
+      "sourceUrl": "https://docs.pagerduty.com/developer/api/reference/rest/audit/list-audit-records.md",
+      "quote": "Resource type filter for the root_resource. One of: `users`, `teams`, `schedules`, `escalation_policies`, `services`, `ip_allow_lists`."
+    }
+  },
+  "assumptions": [
+    "Open decision: the customer's usage definition needs the reference page for listing incident log entries, which was not supplied. That page should replace /audit/records as the usage source once it confirms the path, time filters, agent field, entry types, scope, limits and plan requirement.",
+    "/audit/records was included only because the brief asks for the closest available activity when there is no direct usage endpoint. The customer has not approved this stand-in.",
+    "It is assumed that audit actor IDs match license_allocations[].user.id. Both are described as user references, but the docs do not state that they match.",
+    "It is assumed that every user has a license allocation, so /license_allocations returns the whole organization. The docs do not say whether users without a license, or deactivated or invited users, are included.",
+    "The authentication page's sample code calls /users, but that endpoint's own page was not supplied, so it is not specified here. If its page is provided, it may be a better source for the user list and may supply emails.",
+    "The 100-per-page maximum comes from the general pagination page and is assumed to apply to /license_allocations. The maximum for /audit/records is not stated.",
+    "No filter is documented on /license_allocations, so accounts with more than 10000 allocations could not be listed completely.",
+    "The /license_allocations page states no plan requirement, so planRequirement is null, but availability on every plan is not explicitly confirmed. The page also does not say which user roles may call it.",
+    "The docs do not name the pricing plans that include the Audit Trail feature, or say how long audit records are kept.",
+    "OAuth Bearer tokens were chosen because the docs prefer OAuth for third-party integrations. The endpoint pages' Authorization sections show only the 'Token token=<API_KEY>' format, but they also list Scoped OAuth scopes, so Bearer is assumed to work.",
+    "On accounts other than the one that created the app, a Scoped OAuth app must be published and installed by an admin, and can obtain user tokens only.",
+    "Scoped OAuth token lifetimes are on the Private Apps page, which was not supplied. The sample token response shows expires_in 864000 seconds (10 days), while Classic User OAuth is documented as 30 days, so rely on the returned expires_in.",
+    "The https://api.pagerduty.com base URL comes from the endpoint pages. The supplied docs do not say whether accounts in other service regions, such as Europe, need a different one.",
+    "No endpoint for organization or account details is documented in the supplied pages, so no context endpoint is listed.",
+    "The length and time zone of the usage window are not specified and need to be set by the customer."
+  ]
+}

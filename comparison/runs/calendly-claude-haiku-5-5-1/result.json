@@ -1,0 +1,21 @@
+{
+  "app": "Calendly",
+  "model": "claude-haiku-5-5",
+  "round": 1,
+  "outcome": "stopped",
+  "error": "The plan uses GET /activity_log_entries (Enterprise subscription), which the test server does not have, so the code could not be verified. An engineer needs to look at it.",
+  "firstTry": "none",
+  "repairs": 0,
+  "failures": [],
+  "rejectedClaims": 0,
+  "pages": 11,
+  "extra": null,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-haiku-5-5"
+  ],
+  "calls": 2,
+  "minutes": 13.972216666666666,
+  "usd": 0.021444650000000003,
+  "outputTokens": 20171
+}

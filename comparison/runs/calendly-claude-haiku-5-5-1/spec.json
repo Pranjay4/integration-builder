@@ -1,0 +1,143 @@
+{
+  "appName": "Calendly organization user activity (read-only)",
+  "apiBaseUrl": "https://api.calendly.com",
+  "auth": {
+    "headerName": "Authorization",
+    "headerFormat": "Bearer <token>",
+    "refreshNotes": "Use a bearer token from either OAuth 2.0 or a personal access token. Request only these read scopes: users:read, organizations:read, activity_log:read (no :write scopes). For OAuth, send the scopes space-separated in the scope parameter. Access tokens expire after 2 hours (token page). Refresh tokens rotate: the rotation guide says a refresh token is revoked after one successful POST https://auth.calendly.com/oauth/token call and each response returns a new refresh_token, so store the newest refresh_token every time. The guide's enforcement deadline was August 31, 2026, which is before today's date (2026-12-31), so rotation must already be implemented. The token endpoint allows only 8 OAuth token requests per user per minute. Personal access tokens do not refresh; the PAT page says a token created by an organization admin gives access to Calendly data for everyone in the organization.",
+    "evidence": {
+      "sourceUrl": "https://developer.calendly.com/api-docs/calendly-api/users/get-current-user.md",
+      "quote": "`Authorization` header (bearer token, required) — OAuth 2.0"
+    }
+  },
+  "requiredHeaders": [],
+  "endpoints": [
+    {
+      "purpose": "context",
+      "method": "GET",
+      "path": "/users/me",
+      "parameters": [],
+      "responseNotes": "Response is wrapped in a resource object. Read resource.uri (the caller's user URI) and resource.current_organization (the organization URI). Pass current_organization as the organization value to the next two endpoints. Returns 401 for invalid, expired, or revoked tokens.",
+      "scopes": [
+        "users:read"
+      ],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://developer.calendly.com/api-docs/calendly-api/users/get-current-user.md",
+        "quote": "Returns basic information about your user account."
+      }
+    },
+    {
+      "purpose": "users",
+      "method": "GET",
+      "path": "/organization_memberships",
+      "parameters": [
+        {
+          "name": "organization",
+          "howToUse": "Required in practice. Set to the organization URI from GET /users/me resource.current_organization (form: https://api.calendly.com/organizations/{uuid}). Send on every page request. Returns the memberships of users in that organization."
+        },
+        {
+          "name": "count",
+          "howToUse": "Optional. Default is 20 when omitted. The docs give no maximum; do not assume one. Send a value only after testing it against the server."
+        },
+        {
+          "name": "page_token",
+          "howToUse": "Omit on the first request. On each later request set it to pagination.next_page_token from the previous response. Stop when next_page_token is null."
+        }
+      ],
+      "responseNotes": "collection is an array of OrganizationMembership objects. For each one, use user.uri as the member key (the join key to activity entries), plus user.name and role (user, admin, or owner). membership uri and organization are also returned. Each user object also contains email, which is personal data; store only what the report needs.",
+      "scopes": [
+        "organizations:read"
+      ],
+      "planRequirement": null,
+      "evidence": {
+        "sourceUrl": "https://developer.calendly.com/api-docs/calendly-api/organizations/list-organization-memberships.md",
+        "quote": "Use this to list the Organization Memberships for all users belonging to an organization, use:"
+      }
+    },
+    {
+      "purpose": "usage",
+      "method": "GET",
+      "path": "/activity_log_entries",
+      "parameters": [
+        {
+          "name": "organization",
+          "howToUse": "Required. Set to the organization URI from GET /users/me resource.current_organization. Returns entries from that organization."
+        },
+        {
+          "name": "min_occurred_at",
+          "howToUse": "Window start. Send in UTC using the sample format 2020-01-02T03:04:05.678Z. The docs say entries occurring after this time are included but do not state whether the boundary is inclusive."
+        },
+        {
+          "name": "max_occurred_at",
+          "howToUse": "Window end. Send in UTC using the sample format 2020-01-02T03:04:05.678Z. The docs say entries occurring prior to this time are included but do not state whether the boundary is inclusive."
+        },
+        {
+          "name": "count",
+          "howToUse": "Optional. Default is 20 when omitted. The docs give no maximum; do not assume one."
+        },
+        {
+          "name": "page_token",
+          "howToUse": "Omit on the first request. On each later request set it to pagination.next_page_token from the previous response. Stop when next_page_token is null. Do not stop based on total_count."
+        }
+      ],
+      "responseNotes": "collection is an array of Entry objects. Use occurred_at, action, namespace, and actor (optional). actor.uri is the user URI to match against membership user.uri. actor is absent for some entries, such as those performed by Calendly System, so keep those entries in an unattributed bucket. Response also includes total_count, exceeds_max_total_count, and last_event_time. Do not send actor, namespace, action, search_term, or sort in this integration. Returns a 403 with EnterpriseOwnerAdminError (Enterprise upgrade or permission message) when the organization cannot use this endpoint.",
+      "scopes": [
+        "activity_log:read"
+      ],
+      "planRequirement": "Enterprise subscription",
+      "evidence": {
+        "sourceUrl": "https://developer.calendly.com/api-docs/calendly-api/activity-log/list-activity-log-entries.md",
+        "quote": "This endpoint requires an Enterprise subscription."
+      }
+    }
+  ],
+  "pagination": {
+    "description": "Keyset (cursor) pagination on organization_memberships and activity_log_entries. Send page_token only after the first request, set it to pagination.next_page_token from the previous response, and stop when next_page_token (or next_page) is null. Do not construct URLs by hand and do not use total_count to decide when to stop.",
+    "evidence": {
+      "sourceUrl": "https://developer.calendly.com/api-docs/overview/api/api-conventions.md",
+      "quote": "If there are more resources than what has been returned, the `next_page` attribute will contain the URL to the next page of resources"
+    }
+  },
+  "rateLimit": {
+    "limit": "Paid plans: 500 requests per user per minute. Free plan: 50 requests per user per minute. The endpoint-specific limits in the rate-limit docs cover only Create Event Invitee and Delete Contact, so they do not apply to these three endpoints. Budget per run is roughly 1 + (member count / count) membership pages + activity pages, and every page is a request.",
+    "waitHeader": "X-RateLimit-Reset",
+    "waitUnit": "seconds",
+    "evidence": {
+      "sourceUrl": "https://developer.calendly.com/api-docs/overview/rate-limits.md",
+      "quote": "If you receive a `429` response, wait until the `X-RateLimit-Reset` time has elapsed before retrying."
+    }
+  },
+  "usage": {
+    "definition": "Per-user activity in a window = the number of activity_log_entries returned for organization O with min_occurred_at <= occurred_at < max_occurred_at whose actor.uri equals a member's user.uri from the organization_memberships list. Entries with no actor.uri go to an 'unattributed' bucket. Entries whose actor.uri is not in the member list go to an 'unmatched actor' bucket. Each entry also returns action and namespace, so per-user breakdowns by action or namespace are possible. This is an audit-log proxy, not a meeting-activity count.",
+    "limitations": [
+      "Enterprise only. On non-Enterprise organizations the endpoint returns 403, so this metric is unavailable there and no fallback endpoint is defined in these docs.",
+      "It measures logged organization actions (the activity log), not meetings hosted, invitees booked, or event-type use. The docs do not list which actions produce log entries, so coverage is unknown.",
+      "Entries performed by Calendly System or Calendly Support, or entries with no actor, cannot be attributed to a member.",
+      "Activity by a user who has left the organization appears under an actor.uri that is absent from the current membership list; it is reported as unmatched, not as zero.",
+      "The docs do not state the retention period, so older windows may be unavailable.",
+      "Counts must come from iterating every page. total_count is documented as possibly incomplete (exceeds_max_total_count), so it cannot be used as the count.",
+      "Logins, time spent in the app, and page views are not measured."
+    ],
+    "evidence": {
+      "sourceUrl": "https://developer.calendly.com/api-docs/calendly-api/activity-log/list-activity-log-entries.md",
+      "quote": "If there are more search results than the total_count field indicates, pagination will continue to return results past the total_count field value."
+    }
+  },
+  "assumptions": [
+    "The organization is the caller's current_organization from GET /users/me. The docs do not say which organization a multi-organization user gets as current, so this spec assumes the intended organization is that one.",
+    "'Every user' is assumed to mean every membership returned by GET /organization_memberships with the organization filter, across all pages. The docs do not say whether pending invitations or removed members are included, and the membership object has no status field.",
+    "The docs do not state which organization role the caller needs to list other members or read the activity log. The spec assumes an owner or admin token. The activity log 403 is named EnterpriseOwnerAdminError, but its message text gives no role rule. Verify with a test call.",
+    "Plan requirements: the GET /users/me and GET /organization_memberships pages state no plan requirement, so planRequirement is null meaning 'not stated', not 'all plans confirmed'. Only GET /activity_log_entries states a plan requirement (Enterprise).",
+    "The metric depends on the Enterprise-only activity log. No endpoint whose own page was provided gives per-user meeting activity on every plan, so the spec does not claim a plan-independent usage metric.",
+    "GET /scheduled_events appears in the scopes catalog (scheduled_events:read) and could measure meetings per user, but its endpoint page was not in the provided docs. Its parameters, response, and plan requirement are unverified, so it is excluded. Follow-up: fetch its page before adding it.",
+    "Time window: min_occurred_at is documented as 'after' and max_occurred_at as 'prior to', without inclusivity. The spec assumes a half-open interval [min, max) and sends both in UTC. Entries exactly on a boundary may be counted in one window and missed in the adjacent one.",
+    "No maximum count is documented for either list endpoint. The default is 20. Choose a count only after testing the server's behaviour.",
+    "The activity log's actor parameter takes a list of user URIs, but the docs do not define the multi-value encoding. This spec does not use it. It groups client-side by actor.uri from one org-wide scan. The alternative (one filtered scan per user) multiplies requests against the per-minute limit.",
+    "The retention period of the activity log is not stated. Windows older than retention cannot be reported, and the docs do not say what is returned for them.",
+    "The docs do not say which activity types generate entries, so the metric's coverage cannot be confirmed from these docs.",
+    "Timestamps: the docs show UTC timestamps in the form 2020-01-02T03:04:05.678Z. Other input formats are not documented and should not be sent.",
+    "Token budget: each run makes at least 1 + ceil(members/count) membership requests plus activity requests. On a Free plan at 50 requests per user per minute, pace the run and retry 429 responses after X-RateLimit-Reset seconds. The Retry-After header is documented only for Delete Contact, so it is not used here.",
+    "Read-only: the spec uses only GET requests and requests only users:read, organizations:read, and activity_log:read. None of these is a :write scope."
+  ]
+}

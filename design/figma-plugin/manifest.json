@@ -1,0 +1,1 @@
+{ "name": "Integration builder screens", "id": "integration-builder-screens", "api": "1.0.0", "main": "code.js", "editorType": ["figma"], "documentAccess": "dynamic-page", "networkAccess": { "allowedDomains": ["none"] } }

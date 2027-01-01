@@ -1,0 +1,208 @@
+[
+  {
+    "app": "Calendly",
+    "model": "claude-opus-5-6",
+    "round": 1,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "12/12",
+    "repairs": 0,
+    "failures": [
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 12,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-opus-5-6"
+    ],
+    "calls": 3,
+    "minutes": 2.917216666666667,
+    "usd": 0.983552,
+    "outputTokens": 22282
+  },
+  {
+    "app": "Calendly",
+    "model": "claude-sonnet-5-6",
+    "round": 1,
+    "outcome": "passed",
+    "error": null,
+    "firstTry": "12/12",
+    "repairs": 0,
+    "failures": [
+      []
+    ],
+    "rejectedClaims": 0,
+    "pages": 12,
+    "extra": 5,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-sonnet-5-6"
+    ],
+    "calls": 3,
+    "minutes": 2.3328,
+    "usd": 0.5249820000000001,
+    "outputTokens": 23605
+  },
+  {
+    "app": "Calendly",
+    "model": "claude-haiku-5-5",
+    "round": 1,
+    "outcome": "needs-engineer",
+    "error": null,
+    "firstTry": "blocked",
+    "repairs": 3,
+    "failures": [
+      [
+        "package.json: file name not allowed"
+      ],
+      [
+        "usage: threw UPSTREAM: GET /activity_log_entries: unexpected status 404",
+        "empty: threw UPSTREAM: GET /activity_log_entries: unexpected status 404",
+        "missing-scope: expected error code PERMISSION, got UPSTREAM: GET /activity_log_entries: unexpected status 404"
+      ],
+      [
+        "usage: threw UPSTREAM: GET /activity_log_entries: unexpected status 404",
+        "empty: threw UPSTREAM: GET /activity_log_entries: unexpected status 404",
+        "missing-scope: expected error code PERMISSION, got UPSTREAM: GET /activity_log_entries: unexpected status 404"
+      ],
+      [
+        "users: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "usage: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "empty: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "expired-token: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "revoked-token: expected error code AUTH, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "missing-scope: expected error code PERMISSION, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "rate-limit: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "server-blip: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "server-down: expected error code UPSTREAM, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "bad-record: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "bad-body: expected error code BAD_RESPONSE, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+        "cursor-loop: expected error code BAD_RESPONSE, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'"
+      ]
+    ],
+    "rejectedClaims": 0,
+    "pages": 11,
+    "extra": null,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-haiku-5-5"
+    ],
+    "calls": 6,
+    "minutes": 11.013416666666666,
+    "usd": 0.11019848,
+    "outputTokens": 172953
+  },
+  {
+    "app": "PagerDuty",
+    "model": "claude-opus-5-6",
+    "round": 1,
+    "outcome": "needs-engineer",
+    "error": null,
+    "firstTry": "1/13",
+    "repairs": 3,
+    "failures": [
+      [
+        "users: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+        "usage: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+        "empty: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+        "expired-token: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+        "missing-scope: expected error code PERMISSION, got AUTH: PagerDuty rejected the access token for /license_allocations",
+        "rate-limit: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+        "server-blip: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+        "server-down: expected error code UPSTREAM, got AUTH: PagerDuty rejected the access token for /license_allocations",
+        "bad-record: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+        "bad-body: expected error code BAD_RESPONSE, got AUTH: PagerDuty rejected the access token for /license_allocations",
+        "cursor-loop: expected error code BAD_RESPONSE, got AUTH: PagerDuty rejected the access token for /license_allocations",
+        "record-ceiling: threw AUTH: PagerDuty rejected the access token for /license_allocations"
+      ],
+      [
+        "users: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "usage: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "empty: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "expired-token: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "missing-scope: expected error code PERMISSION, got BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "rate-limit: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "server-blip: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "bad-record: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "record-ceiling: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations"
+      ],
+      [
+        "users: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "usage: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "empty: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "expired-token: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "missing-scope: expected error code PERMISSION, got BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "rate-limit: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "server-blip: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "bad-record: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "record-ceiling: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations"
+      ],
+      [
+        "users: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "usage: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "empty: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "expired-token: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "missing-scope: expected error code PERMISSION, got BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "rate-limit: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "server-blip: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "bad-record: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+        "record-ceiling: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations"
+      ]
+    ],
+    "rejectedClaims": 1,
+    "pages": 10,
+    "extra": null,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-opus-5-6"
+    ],
+    "calls": 7,
+    "minutes": 7.892666666666668,
+    "usd": 2.7643691999999995,
+    "outputTokens": 65366
+  },
+  {
+    "app": "PagerDuty",
+    "model": "claude-sonnet-5-6",
+    "round": 1,
+    "outcome": "stopped",
+    "error": "The spec could not be verified against the docs:\n- no endpoint for users\n- no endpoint for usage\n- no endpoint for users\n- no endpoint for usage\n- no endpoint for users\n- no endpoint for usage",
+    "firstTry": "none",
+    "repairs": 0,
+    "failures": [],
+    "rejectedClaims": 0,
+    "pages": 10,
+    "extra": null,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-sonnet-5-6"
+    ],
+    "calls": 4,
+    "minutes": 1.7207333333333332,
+    "usd": 0.9286886999999999,
+    "outputTokens": 16328
+  },
+  {
+    "app": "PagerDuty",
+    "model": "claude-haiku-5-5",
+    "round": 1,
+    "outcome": "stopped",
+    "error": "The spec could not be verified against the docs:\n- no endpoint for users\n- no endpoint for usage\n- no endpoint for users\n- no endpoint for usage\n- no endpoint for users\n- no endpoint for usage",
+    "firstTry": "none",
+    "repairs": 0,
+    "failures": [],
+    "rejectedClaims": 0,
+    "pages": 9,
+    "extra": null,
+    "extraFailures": [],
+    "answeredBy": [
+      "claude-haiku-5-5"
+    ],
+    "calls": 4,
+    "minutes": 1.7652666666666665,
+    "usd": 0.04280983,
+    "outputTokens": 24020
+  }
+]

@@ -1,0 +1,49 @@
+{
+  "app": "Calendly",
+  "model": "claude-haiku-5-5",
+  "round": 1,
+  "outcome": "needs-engineer",
+  "error": null,
+  "firstTry": "blocked",
+  "repairs": 3,
+  "failures": [
+    [
+      "package.json: file name not allowed"
+    ],
+    [
+      "usage: threw UPSTREAM: GET /activity_log_entries: unexpected status 404",
+      "empty: threw UPSTREAM: GET /activity_log_entries: unexpected status 404",
+      "missing-scope: expected error code PERMISSION, got UPSTREAM: GET /activity_log_entries: unexpected status 404"
+    ],
+    [
+      "usage: threw UPSTREAM: GET /activity_log_entries: unexpected status 404",
+      "empty: threw UPSTREAM: GET /activity_log_entries: unexpected status 404",
+      "missing-scope: expected error code PERMISSION, got UPSTREAM: GET /activity_log_entries: unexpected status 404"
+    ],
+    [
+      "users: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "usage: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "empty: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "expired-token: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "revoked-token: expected error code AUTH, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "missing-scope: expected error code PERMISSION, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "rate-limit: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "server-blip: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "server-down: expected error code UPSTREAM, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "bad-record: threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "bad-body: expected error code BAD_RESPONSE, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+      "cursor-loop: expected error code BAD_RESPONSE, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'"
+    ]
+  ],
+  "rejectedClaims": 0,
+  "pages": 11,
+  "extra": null,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-haiku-5-5"
+  ],
+  "calls": 6,
+  "minutes": 11.013416666666666,
+  "usd": 0.11019848,
+  "outputTokens": 172953
+}

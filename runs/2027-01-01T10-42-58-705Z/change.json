@@ -1,0 +1,705 @@
+{
+  "from": "2026-12-31T07-08-01-897Z",
+  "title": "Log entries now list everyone who acted",
+  "health": {
+    "state": "changed",
+    "reasons": [
+      "Active users fell from 206 to 0.",
+      "Every record used to have “log_entries.agent”. Now none do.",
+      "New on every record: “log_entries.actors”."
+    ],
+    "before": {
+      "error": null,
+      "shape": {
+        "users[].id": 1,
+        "users[].type": 1,
+        "users[].summary": 1,
+        "users[].self": 1,
+        "users[].html_url": 1,
+        "users[].name": 1,
+        "users[].email": 1,
+        "users[].time_zone": 1,
+        "users[].color": 1,
+        "users[].role": 1,
+        "users[].description": 1,
+        "users[].invitation_sent": 1,
+        "users[].job_title": 1,
+        "users[].teams": 1,
+        "users[].contact_methods": 1,
+        "users[].notification_rules": 1,
+        "log_entries[].id": 1,
+        "log_entries[].summary": 1,
+        "log_entries[].self": 1,
+        "log_entries[].html_url": 1,
+        "log_entries[].service": 1,
+        "log_entries[].service.id": 1,
+        "log_entries[].service.type": 1,
+        "log_entries[].service.summary": 1,
+        "log_entries[].service.self": 1,
+        "log_entries[].service.html_url": 1,
+        "log_entries[].incident": 1,
+        "log_entries[].incident.id": 1,
+        "log_entries[].incident.type": 1,
+        "log_entries[].incident.summary": 1,
+        "log_entries[].incident.self": 1,
+        "log_entries[].incident.html_url": 1,
+        "log_entries[].teams": 1,
+        "log_entries[].contexts": 1,
+        "log_entries[].type": 1,
+        "log_entries[].agent": 1,
+        "log_entries[].agent.id": 1,
+        "log_entries[].agent.type": 1,
+        "log_entries[].agent.summary": 1,
+        "log_entries[].agent.self": 1,
+        "log_entries[].agent.html_url": 1,
+        "log_entries[].channel": 1,
+        "log_entries[].channel.type": 1,
+        "log_entries[].created_at": 1,
+        "log_entries[].user": 0.14808629088378567,
+        "log_entries[].user.id": 0.14808629088378567,
+        "log_entries[].user.type": 0.14808629088378567,
+        "log_entries[].user.summary": 0.14808629088378567,
+        "log_entries[].user.self": 0.14808629088378567,
+        "log_entries[].user.html_url": 0.14808629088378567,
+        "log_entries[].channel.notification": 0.14808629088378567,
+        "log_entries[].channel.notification.type": 0.14808629088378567,
+        "log_entries[].channel.notification.status": 0.14808629088378567,
+        "log_entries[].channel.notification.user": 0.14808629088378567,
+        "log_entries[].channel.notification.user.id": 0.14808629088378567,
+        "log_entries[].channel.notification.user.type": 0.14808629088378567,
+        "log_entries[].channel.notification.user.summary": 0.14808629088378567,
+        "log_entries[].channel.notification.user.self": 0.14808629088378567,
+        "log_entries[].channel.notification.user.html_url": 0.14808629088378567,
+        "log_entries[].assignees": 0.07988865692414752,
+        "log_entries[].assignees[].id": 0.07988865692414752,
+        "log_entries[].assignees[].type": 0.07988865692414752,
+        "log_entries[].assignees[].summary": 0.07988865692414752,
+        "log_entries[].assignees[].self": 0.07988865692414752,
+        "log_entries[].assignees[].html_url": 0.07988865692414752
+      },
+      "users": 216,
+      "active": 206,
+      "requests": 222
+    },
+    "now": {
+      "error": null,
+      "shape": {
+        "users[].id": 1,
+        "users[].type": 1,
+        "users[].summary": 1,
+        "users[].self": 1,
+        "users[].html_url": 1,
+        "users[].name": 1,
+        "users[].email": 1,
+        "users[].time_zone": 1,
+        "users[].color": 1,
+        "users[].role": 1,
+        "users[].description": 1,
+        "users[].invitation_sent": 1,
+        "users[].job_title": 1,
+        "users[].teams": 1,
+        "users[].contact_methods": 1,
+        "users[].notification_rules": 1,
+        "log_entries[].id": 1,
+        "log_entries[].summary": 1,
+        "log_entries[].self": 1,
+        "log_entries[].html_url": 1,
+        "log_entries[].service": 1,
+        "log_entries[].service.id": 1,
+        "log_entries[].service.type": 1,
+        "log_entries[].service.summary": 1,
+        "log_entries[].service.self": 1,
+        "log_entries[].service.html_url": 1,
+        "log_entries[].incident": 1,
+        "log_entries[].incident.id": 1,
+        "log_entries[].incident.type": 1,
+        "log_entries[].incident.summary": 1,
+        "log_entries[].incident.self": 1,
+        "log_entries[].incident.html_url": 1,
+        "log_entries[].teams": 1,
+        "log_entries[].contexts": 1,
+        "log_entries[].type": 1,
+        "log_entries[].channel": 1,
+        "log_entries[].channel.type": 1,
+        "log_entries[].actors": 1,
+        "log_entries[].actors[].id": 1,
+        "log_entries[].actors[].type": 1,
+        "log_entries[].actors[].summary": 1,
+        "log_entries[].actors[].self": 1,
+        "log_entries[].actors[].html_url": 1,
+        "log_entries[].created_at": 1,
+        "log_entries[].user": 0.14808629088378567,
+        "log_entries[].user.id": 0.14808629088378567,
+        "log_entries[].user.type": 0.14808629088378567,
+        "log_entries[].user.summary": 0.14808629088378567,
+        "log_entries[].user.self": 0.14808629088378567,
+        "log_entries[].user.html_url": 0.14808629088378567,
+        "log_entries[].channel.notification": 0.14808629088378567,
+        "log_entries[].channel.notification.type": 0.14808629088378567,
+        "log_entries[].channel.notification.status": 0.14808629088378567,
+        "log_entries[].channel.notification.user": 0.14808629088378567,
+        "log_entries[].channel.notification.user.id": 0.14808629088378567,
+        "log_entries[].channel.notification.user.type": 0.14808629088378567,
+        "log_entries[].channel.notification.user.summary": 0.14808629088378567,
+        "log_entries[].channel.notification.user.self": 0.14808629088378567,
+        "log_entries[].channel.notification.user.html_url": 0.14808629088378567,
+        "log_entries[].assignees": 0.07988865692414752,
+        "log_entries[].assignees[].id": 0.07988865692414752,
+        "log_entries[].assignees[].type": 0.07988865692414752,
+        "log_entries[].assignees[].summary": 0.07988865692414752,
+        "log_entries[].assignees[].self": 0.07988865692414752,
+        "log_entries[].assignees[].html_url": 0.07988865692414752
+      },
+      "users": 216,
+      "active": 0,
+      "requests": 222
+    }
+  },
+  "docs": [
+    {
+      "t": " ",
+      "s": "List all of the incident log entries across the entire account."
+    },
+    {
+      "t": " ",
+      "s": ""
+    },
+    {
+      "t": "+",
+      "s": "**Breaking change:** `agent` has been removed. Use `actors`, a list of everyone who took the action together."
+    },
+    {
+      "t": "+",
+      "s": ""
+    },
+    {
+      "t": " ",
+      "s": "A log of all the events that happen to an Incident, and these are exposed as Log Entries."
+    },
+    {
+      "t": " ",
+      "s": ""
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel.changeset.customer_schema` | object |  |  |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel.changeset.customer_schema.old_value` | string \\| null |  |  |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 1) |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent.id` | string | yes | Read-only. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent.summary` | string \\| null |  | A short-form, server-generated string that provides succinct, important information about an object suitable for primary labeling of an entity in a client. In many cases, this will be identical to `name`, though it is not intended to be an identifier. Read-only. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent.type` | string | yes | One of: `user_reference`, `service_reference`, `integration_reference`. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent.self` | string \\| null (url) |  | the API show URL at which the object is accessible. Read-only. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent.html_url` | string \\| null (url) |  | a URL at which the entity is uniquely displayed in the Web app. Read-only. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 1) |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors[].id` | string | yes | Read-only. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors[].summary` | string \\| null |  | A short-form, server-generated string that provides succinct, important information about an object suitable for primary labeling of an entity in a client. In many cases, this will be identical to `name`, though it is not intended to be an identifier. Read-only. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors[].type` | string | yes | One of: `user_reference`, `service_reference`, `integration_reference`. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors[].self` | string \\| null (url) |  | the API show URL at which the object is accessible. Read-only. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors[].html_url` | string \\| null (url) |  | a URL at which the entity is uniquely displayed in the Web app. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 1) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 1) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 2) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 2) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 2) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 2) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 2) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 2) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 3) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 3) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 3) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 3) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 3) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 3) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 4) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 4) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 4) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 4) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 4) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 4) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 5) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 5) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 5) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 5) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 5) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 5) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 6) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 6) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 6) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 6) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 6) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 6) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 7) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 7) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 7) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 7) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 7) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 7) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 8) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 8) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 8) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 8) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 8) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 8) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 9) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 9) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 9) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 9) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 9) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 9) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 10) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 10) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 10) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 10) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 10) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 10) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 11) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 11) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 11) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 11) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 11) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 11) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 12) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 12) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 12) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 12) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 12) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 12) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 13) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 13) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 13) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 13) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 13) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 13) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 14) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 14) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 14) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 14) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 14) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 14) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].created_at` | string (date-time) |  | (option 15) Time at which the log entry was created. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].channel` | one of: object \\| object \\| object \\| object \\| object |  | (option 15) Polymorphic object representation of the means by which the action was channeled. Has different formats depending on type, indicated by channel[type]. Will be one of `auto`, `email`, `api`, `nagios`, or `timeout` if `agent[type]` is `service`. Will be one of `email`, `sms`, `website`, `web_trigger`, or `note` if `agent[type]` is `user`. Same fields as `log_entries[].channel` above. |"
+    },
+    {
+      "t": "-",
+      "s": "| `log_entries[].agent` | object |  | (option 15) Same fields as `log_entries[].agent` above. |"
+    },
+    {
+      "t": "+",
+      "s": "| `log_entries[].actors` | array of object |  | (option 15) Same fields as `log_entries[].actors` above. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].note` | string |  | (option 15) Optional field containing a note, if one was included with the log entry. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "| `log_entries[].contexts` | array of object |  | (option 15) Contexts to be included with the trigger such as links to graphs or images. Read-only. |"
+    },
+    {
+      "t": " ",
+      "s": "      \"html_url\": \"https://subdomain.pagerduty.com/incidents/PT4KHLK/log_entries/Q02JTSNZWHSEKV\","
+    },
+    {
+      "t": " ",
+      "s": "      \"created_at\": \"2015-11-07T00:14:20Z\","
+    },
+    {
+      "t": "-",
+      "s": "      \"agent\": {"
+    },
+    {
+      "t": "+",
+      "s": "      \"actors\": [{"
+    },
+    {
+      "t": " ",
+      "s": "        \"id\": \"PIJ90N7\","
+    },
+    {
+      "t": " ",
+      "s": "        \"type\": \"service_reference\","
+    },
+    {
+      "t": " ",
+      "s": "        \"self\": \"https://api.pagerduty.com/services/PIJ90N7\","
+    },
+    {
+      "t": " ",
+      "s": "        \"html_url\": \"https://subdomain.pagerduty.com/service-directory/PIJ90N7\""
+    },
+    {
+      "t": "-",
+      "s": "      },"
+    },
+    {
+      "t": "+",
+      "s": "      }],"
+    },
+    {
+      "t": " ",
+      "s": "      \"channel\": {"
+    },
+    {
+      "t": " ",
+      "s": "        \"type\": \"api\""
+    }
+  ],
+  "after": {
+    "error": null,
+    "shape": {
+      "users[].id": 1,
+      "users[].type": 1,
+      "users[].summary": 1,
+      "users[].self": 1,
+      "users[].html_url": 1,
+      "users[].name": 1,
+      "users[].email": 1,
+      "users[].time_zone": 1,
+      "users[].color": 1,
+      "users[].role": 1,
+      "users[].description": 1,
+      "users[].invitation_sent": 1,
+      "users[].job_title": 1,
+      "users[].teams": 1,
+      "users[].contact_methods": 1,
+      "users[].notification_rules": 1,
+      "log_entries[].id": 1,
+      "log_entries[].summary": 1,
+      "log_entries[].self": 1,
+      "log_entries[].html_url": 1,
+      "log_entries[].service": 1,
+      "log_entries[].service.id": 1,
+      "log_entries[].service.type": 1,
+      "log_entries[].service.summary": 1,
+      "log_entries[].service.self": 1,
+      "log_entries[].service.html_url": 1,
+      "log_entries[].incident": 1,
+      "log_entries[].incident.id": 1,
+      "log_entries[].incident.type": 1,
+      "log_entries[].incident.summary": 1,
+      "log_entries[].incident.self": 1,
+      "log_entries[].incident.html_url": 1,
+      "log_entries[].teams": 1,
+      "log_entries[].contexts": 1,
+      "log_entries[].type": 1,
+      "log_entries[].channel": 1,
+      "log_entries[].channel.type": 1,
+      "log_entries[].actors": 1,
+      "log_entries[].actors[].id": 1,
+      "log_entries[].actors[].type": 1,
+      "log_entries[].actors[].summary": 1,
+      "log_entries[].actors[].self": 1,
+      "log_entries[].actors[].html_url": 1,
+      "log_entries[].created_at": 1,
+      "log_entries[].user": 0.14808629088378567,
+      "log_entries[].user.id": 0.14808629088378567,
+      "log_entries[].user.type": 0.14808629088378567,
+      "log_entries[].user.summary": 0.14808629088378567,
+      "log_entries[].user.self": 0.14808629088378567,
+      "log_entries[].user.html_url": 0.14808629088378567,
+      "log_entries[].channel.notification": 0.14808629088378567,
+      "log_entries[].channel.notification.type": 0.14808629088378567,
+      "log_entries[].channel.notification.status": 0.14808629088378567,
+      "log_entries[].channel.notification.user": 0.14808629088378567,
+      "log_entries[].channel.notification.user.id": 0.14808629088378567,
+      "log_entries[].channel.notification.user.type": 0.14808629088378567,
+      "log_entries[].channel.notification.user.summary": 0.14808629088378567,
+      "log_entries[].channel.notification.user.self": 0.14808629088378567,
+      "log_entries[].channel.notification.user.html_url": 0.14808629088378567,
+      "log_entries[].assignees": 0.07988865692414752,
+      "log_entries[].assignees[].id": 0.07988865692414752,
+      "log_entries[].assignees[].type": 0.07988865692414752,
+      "log_entries[].assignees[].summary": 0.07988865692414752,
+      "log_entries[].assignees[].self": 0.07988865692414752,
+      "log_entries[].assignees[].html_url": 0.07988865692414752
+    },
+    "users": 216,
+    "active": 206,
+    "requests": 222
+  }
+}

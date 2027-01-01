@@ -1,0 +1,19 @@
+{
+  "approvedAt": "2026-12-31T06:07:28.950Z",
+  "codeHash": "666befb8acbd643d3dc2148d085bc325a38da8219e4e6c891620275a5329b240",
+  "policy": {
+    "hosts": [
+      "api.calendly.com"
+    ],
+    "paths": [
+      "/users/me",
+      "/organization_memberships",
+      "/scheduled_events"
+    ]
+  },
+  "scopes": [
+    "users:read",
+    "organizations:read",
+    "scheduled_events:read"
+  ]
+}

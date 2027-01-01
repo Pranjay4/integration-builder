@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI integration builder: write-up</title>
+<meta name="claude:search" content="A two-page write-up of an AI integration builder: how it works, its safeguards, what happens when an API changes, which AI model to use, and what is not proven yet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap"><link rel="stylesheet" href="style.css">
+<style>
+.doc{max-width:860px}
+.doc h2{margin:34px 0 10px}.doc p+p,.doc ul{margin-top:10px}.doc ul{padding-left:20px}.doc li+li{margin-top:6px}
+.doc h1{font-size:clamp(30px,4.4vw,42px)}
+.doc td,.doc th{padding:9px 14px 9px 0}.doc td:first-child{font-weight:700;white-space:nowrap}.doc table+p,.doc .scroll+p{margin-top:12px}.doc figure{margin:20px 0}.doc img{width:100%;height:auto;border-radius:12px}.doc figcaption{font-size:.9em;color:var(--mute)}
+.doc .meter{margin-top:8px}.doc .fig{margin:18px 0;padding:20px 24px;border:1px solid var(--line);border-radius:12px}
+.w95 i{width:95.4%}.w0 i{width:0}
+@media print{
+@page{size:A4;margin:13mm 15mm}
+:root{color-scheme:light}header.top{display:none}body{font-size:11.7px;line-height:1.45}
+.doc{padding:0;max-width:none}.doc h1{font-size:27px}.doc h2{font-size:16px;margin:13px 0 4px}.doc h1+p{margin-top:6px}
+.doc p+p,.doc ul{margin-top:5px}.doc li+li{margin-top:2px}.doc th{font-size:11px}.doc td,.doc th{padding:4px 12px 4px 0}
+.doc .fig{padding:9px 14px;margin:8px 0}.track{height:12px}.doc .meter{margin-top:4px;grid-template-columns:160px minmax(0,1fr) 130px}.doc .meter .track{grid-column:auto;grid-row:auto}.doc table{font-size:inherit}.doc figure{margin:8px 0}
+.next{break-before:page;margin-top:0!important}tr,.fig{break-inside:avoid}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style></head><body>
+<!--BAR-->
+<main class="wrap doc">
+<h1>The AI writes the integration. Then it has to prove it works.</h1>
+<p class="mute">AI-generated integration builder, CloudEagle take-home. January 2027. <a href="https://integration-builder-kohl.vercel.app">integration-builder-kohl.vercel.app</a></p>
+
+<h2>What I built</h2>
+<p>A working prototype that reads an app’s API docs and writes a read-only integration for <strong>users</strong> and <strong>usage</strong>, including sign-in, paging, rate limits, error handling and logging. It works for Calendly and PagerDuty. The IT admin ends up with the answer they need: which seats look unused, and what those seats cost.</p>
+<figure><img src="seats.png" alt="Result screen: 10 of 216 seats had no incident actions in 90 days. Those seats cost $210 a month."><figcaption>The result screen, with made-up people and an example price of $21 a seat. The admin types in the price.</figcaption></figure>
+<ul>
+<li><strong>Read.</strong> AI picks the relevant docs pages and extracts the facts. Each key fact carries a quote, and plain code checks that the quote is really in the docs.</li>
+<li><strong>Write.</strong> AI writes the code to one fixed output format, so every app can be tested the same way.</li>
+<li><strong>Prove.</strong> The code runs 12 or 13 checks in a sandbox against a strict fake version of the app, then again on data it has never seen. Real failures go back to the AI, up to three times. After that, an engineer takes over.</li>
+<li><strong>Approve.</strong> A person reviews the access and a preview of their own data.</li>
+</ul>
+<p>It is one pipeline, not a team of agents. The steps are known in advance, so plain code runs them, and the AI is used only where judgment is needed.</p>
+
+<h2>Sandbox first, then production?</h2>
+<p>Yes, but the sandbox has to be ours. The Calendly docs I read describe no separate test data, so “test on the vendor’s sandbox” is not something we can rely on for every app.</p>
+<div class="scroll"><table>
+<thead><tr><th>Stage</th><th>What the code can reach</th><th>What stops a mistake</th></tr></thead>
+<tbody>
+<tr><td>1. Sandbox</td><td>A fake app with made-up people. No files, no network</td><td>Every check must pass, on two data sets</td></tr>
+<tr><td>2. Preview</td><td>The real account, read-only, approved addresses only</td><td>A separate process checks every request. The code never sees the real token</td></tr>
+<tr><td>3. Approval</td><td>Nothing new</td><td>A person confirms the numbers. Code edited after testing cannot be approved</td></tr>
+<tr><td>4. Live</td><td>Same as the preview</td><td>Syncing pauses if results look wrong. Repairs need approval and cannot add access. <em>Scheduling and rollback are designed, not built</em></td></tr>
+</tbody></table></div>
+<p><strong>Who checks the checks?</strong> I planted 23 realistic mistakes in working code, such as reading only the first page or logging a token. All 23 were caught. You can try each one in the <a href="https://integration-builder-kohl.vercel.app/#mistakes">live demo</a>.</p>
+
+<h2 class="next">The hard part comes later: the API changes</h2>
+<p>Writing an integration is a one-time job. Keeping it right is the long-term cost. To rehearse this, I made up a breaking change in the fake PagerDuty: the single <code>agent</code> on each activity became a list called <code>actors</code>.</p>
+<div class="fig">
+<div class="meter w95"><span>When it went live</span><div class="track"><i></i></div><b>206 of 216 active</b></div>
+<div class="meter bad w0"><span>After the API changed</span><div class="track"><i></i></div><b>0 of 216 active</b></div>
+<div class="meter w95"><span>With the AI’s repair</span><div class="track"><i></i></div><b>206 of 216 active</b></div>
+</div>
+<p><strong>Nothing crashed.</strong> The code ran and reported that nobody used PagerDuty. A customer could have canceled 216 seats. The monitor caught it with simple rules: active users fell to zero, and a field that every record had was gone. The AI read the changed docs and repaired the code in one try, with under two minutes of AI time. All 13 checks passed, with no new access. An outage, a refused token or a quiet month does not trigger a repair.</p>
+
+<h2>Which AI model?</h2>
+<p><strong>Claude Opus 5.6.</strong> Each model built both apps twice, from docs to finished checks.</p>
+<div class="scroll"><table>
+<thead><tr><th>Model</th><th>Passed</th><th>Passed first try</th><th>Average cost per build, at API prices</th></tr></thead>
+<tbody><tr><td>Opus 5.6</td><td>4 of 4</td><td>4 of 4</td><td>$1.05</td></tr><tr><td>Sonnet 5.6</td><td>4 of 4</td><td>3 of 4</td><td>$0.56</td></tr><tr><td>Haiku 5.5</td><td>2 of 4</td><td>1 of 4</td><td>$0.05</td></tr></tbody></table></div>
+<p>An integration is built once and runs many times, so a sound plan is worth more than the dollar saved. Haiku wrote working code for PagerDuty, but on Calendly it twice planned around a feature that needs an Enterprise plan. The builder stopped both before any code was written. Four builds per model is too few to prove that Opus beats Sonnet, and I compared only Claude models.</p>
+
+<h2>What about a third app?</h2>
+<p>This is the main limit. Each app needs a fake server, and I wrote these two by hand, with AI help, separately from the builds. If one AI run wrote both the code and its test, a misreading would pass its own test. To scale, I would have a second model draft the fake server from the docs in a separate run, have an engineer review it, and compare its replies with the shape of real ones from a read-only account. The pipeline and most of the checks stay the same.</p>
+
+<h2>What is not proven yet</h2>
+<ul>
+<li>Calendly ran on a real account, but it had one user and no meetings. PagerDuty has only run on the fake server.</li>
+<li>Opus also helped write the fake servers, which could favor it in the comparison.</li>
+<li>The API change was made up by me. I knew what would break, though the AI and the monitor did not.</li>
+<li>“No activity” is a prompt to ask, not proof. Someone who only attends meetings looks inactive in Calendly.</li>
+<li>Access uses a pasted token. OAuth sign-in, scheduling, alerts and stronger isolation (containers or microVMs) are still to do.</li>
+</ul>
+
+<h2>What I would do next</h2>
+<p>First, run both integrations on real, busy accounts and compare the numbers with what an admin sees. Then build scheduling with a seven-day trial before results reach reports. Then add a third app using the drafted fake server, and measure how much engineer time it takes. That time decides whether this scales.</p>
+</main></body></html>

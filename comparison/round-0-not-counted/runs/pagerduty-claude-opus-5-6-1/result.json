@@ -1,0 +1,69 @@
+{
+  "app": "PagerDuty",
+  "model": "claude-opus-5-6",
+  "round": 1,
+  "outcome": "needs-engineer",
+  "error": null,
+  "firstTry": "1/13",
+  "repairs": 3,
+  "failures": [
+    [
+      "users: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+      "usage: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+      "empty: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+      "expired-token: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+      "missing-scope: expected error code PERMISSION, got AUTH: PagerDuty rejected the access token for /license_allocations",
+      "rate-limit: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+      "server-blip: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+      "server-down: expected error code UPSTREAM, got AUTH: PagerDuty rejected the access token for /license_allocations",
+      "bad-record: threw AUTH: PagerDuty rejected the access token for /license_allocations",
+      "bad-body: expected error code BAD_RESPONSE, got AUTH: PagerDuty rejected the access token for /license_allocations",
+      "cursor-loop: expected error code BAD_RESPONSE, got AUTH: PagerDuty rejected the access token for /license_allocations",
+      "record-ceiling: threw AUTH: PagerDuty rejected the access token for /license_allocations"
+    ],
+    [
+      "users: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "usage: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "empty: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "expired-token: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "missing-scope: expected error code PERMISSION, got BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "rate-limit: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "server-blip: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "bad-record: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "record-ceiling: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations"
+    ],
+    [
+      "users: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "usage: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "empty: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "expired-token: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "missing-scope: expected error code PERMISSION, got BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "rate-limit: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "server-blip: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "bad-record: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "record-ceiling: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations"
+    ],
+    [
+      "users: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "usage: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "empty: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "expired-token: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "missing-scope: expected error code PERMISSION, got BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "rate-limit: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "server-blip: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "bad-record: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations",
+      "record-ceiling: threw BAD_RESPONSE: Unexpected HTTP 404 from /license_allocations"
+    ]
+  ],
+  "rejectedClaims": 1,
+  "pages": 10,
+  "extra": null,
+  "extraFailures": [],
+  "answeredBy": [
+    "claude-opus-5-6"
+  ],
+  "calls": 7,
+  "minutes": 7.892666666666668,
+  "usd": 2.7643691999999995,
+  "outputTokens": 65366
+}

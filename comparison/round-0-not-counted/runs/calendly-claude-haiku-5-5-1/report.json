@@ -1,0 +1,559 @@
+{
+  "docsUrl": "https://developer.calendly.com/api-docs/4b402d5ab3edd-calendly-developer",
+  "status": "needs-engineer",
+  "app": "Calendly API v2: read-only organization member activity",
+  "summary": "This integration reads the Calendly organization's member list and, for each member, counts their activity-log entries in a date window (matched by actor), along with the latest entry time. Members with no activity are included with a count of 0. It sees only audit-log actions. It cannot see meetings booked, held, or cancelled, and the activity log needs a Calendly Enterprise plan. This revision stops sending an explicit page size to the activity log, since the provider appears to reject it there. Every page is still read. The member-list page size still falls back if rejected. This has not been run against the live API. The cause was inferred from the 404 responses, so the failing checks should be rerun to confirm the fix.",
+  "policy": {
+    "hosts": [
+      "api.calendly.com"
+    ],
+    "paths": [
+      "/users/me",
+      "/organization_memberships",
+      "/activity_log_entries"
+    ]
+  },
+  "scopes": [
+    "users:read",
+    "organizations:read",
+    "activity_log:read"
+  ],
+  "rejectedClaims": [],
+  "attempts": [
+    {
+      "dir": "comparison/runs/calendly-claude-haiku-5-5-1/attempt-1",
+      "issues": [
+        "package.json: file name not allowed"
+      ],
+      "tests": [],
+      "passed": false
+    },
+    {
+      "dir": "comparison/runs/calendly-claude-haiku-5-5-1/attempt-2",
+      "issues": [],
+      "tests": [
+        {
+          "id": "users",
+          "title": "Lists every user across pages",
+          "pass": true,
+          "problems": [],
+          "requests": 4,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "Computes usage: what counts, former users and inactive users",
+          "pass": false,
+          "problems": [
+            "threw UPSTREAM: GET /activity_log_entries: unexpected status 404"
+          ],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoyMDA -> 200",
+            "GET https://api.calendly.com/activity_log_entries?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&min_occurred_at=2026-08-31T23%3A59%3A59.999Z&max_occurred_at=2026-12-01T00%3A00%3A00.000Z&count=100 -> 404"
+          ]
+        },
+        {
+          "id": "empty",
+          "title": "Handles an organization with no users or activity",
+          "pass": false,
+          "problems": [
+            "threw UPSTREAM: GET /activity_log_entries: unexpected status 404"
+          ],
+          "requests": 3,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 200",
+            "GET https://api.calendly.com/activity_log_entries?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&min_occurred_at=2026-08-31T23%3A59%3A59.999Z&max_occurred_at=2026-12-01T00%3A00%3A00.000Z&count=100 -> 404"
+          ]
+        },
+        {
+          "id": "expired-token",
+          "title": "Refreshes an expired token once and continues",
+          "pass": true,
+          "problems": [],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 401",
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "revoked-token",
+          "title": "Stops when the token is revoked",
+          "pass": true,
+          "problems": [],
+          "requests": 2,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 401",
+            "GET https://api.calendly.com/users/me -> 401"
+          ]
+        },
+        {
+          "id": "missing-scope",
+          "title": "Reports missing permission without retrying",
+          "pass": false,
+          "problems": [
+            "expected error code PERMISSION, got UPSTREAM: GET /activity_log_entries: unexpected status 404",
+            "expected 1 request to the forbidden endpoint, saw 0"
+          ],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoyMDA -> 200",
+            "GET https://api.calendly.com/activity_log_entries?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&min_occurred_at=2026-08-31T23%3A59%3A59.999Z&max_occurred_at=2026-12-01T00%3A00%3A00.000Z&count=100 -> 404"
+          ]
+        },
+        {
+          "id": "rate-limit",
+          "title": "Waits out a rate limit using the documented header",
+          "pass": true,
+          "problems": [],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 429",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "server-blip",
+          "title": "Recovers from a brief server error",
+          "pass": true,
+          "problems": [],
+          "requests": 6,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 500",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 500",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "server-down",
+          "title": "Gives up cleanly when the server stays down",
+          "pass": true,
+          "problems": [],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500"
+          ]
+        },
+        {
+          "id": "bad-record",
+          "title": "Skips one malformed user and keeps going",
+          "pass": true,
+          "problems": [],
+          "requests": 4,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "bad-body",
+          "title": "Rejects an HTML page where JSON was expected",
+          "pass": true,
+          "problems": [],
+          "requests": 1,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200"
+          ]
+        },
+        {
+          "id": "cursor-loop",
+          "title": "Stops when the same page keeps coming back",
+          "pass": true,
+          "problems": [],
+          "requests": 3,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FHXJKFFMGNEXBCTHG&count=100&page_token=bzox -> 200"
+          ]
+        }
+      ],
+      "passed": false
+    },
+    {
+      "dir": "comparison/runs/calendly-claude-haiku-5-5-1/attempt-3",
+      "issues": [],
+      "tests": [
+        {
+          "id": "users",
+          "title": "Lists every user across pages",
+          "pass": true,
+          "problems": [],
+          "requests": 4,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "Computes usage: what counts, former users and inactive users",
+          "pass": false,
+          "problems": [
+            "threw UPSTREAM: GET /activity_log_entries: unexpected status 404"
+          ],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoyMDA -> 200",
+            "GET https://api.calendly.com/activity_log_entries?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&min_occurred_at=2026-09-01T00%3A00%3A00.000Z&max_occurred_at=2026-12-01T00%3A00%3A00.000Z&count=100 -> 404"
+          ]
+        },
+        {
+          "id": "empty",
+          "title": "Handles an organization with no users or activity",
+          "pass": false,
+          "problems": [
+            "threw UPSTREAM: GET /activity_log_entries: unexpected status 404"
+          ],
+          "requests": 3,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 200",
+            "GET https://api.calendly.com/activity_log_entries?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&min_occurred_at=2026-09-01T00%3A00%3A00.000Z&max_occurred_at=2026-12-01T00%3A00%3A00.000Z&count=100 -> 404"
+          ]
+        },
+        {
+          "id": "expired-token",
+          "title": "Refreshes an expired token once and continues",
+          "pass": true,
+          "problems": [],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 401",
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "revoked-token",
+          "title": "Stops when the token is revoked",
+          "pass": true,
+          "problems": [],
+          "requests": 2,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 401",
+            "GET https://api.calendly.com/users/me -> 401"
+          ]
+        },
+        {
+          "id": "missing-scope",
+          "title": "Reports missing permission without retrying",
+          "pass": false,
+          "problems": [
+            "expected error code PERMISSION, got UPSTREAM: GET /activity_log_entries: unexpected status 404",
+            "expected 1 request to the forbidden endpoint, saw 0"
+          ],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoyMDA -> 200",
+            "GET https://api.calendly.com/activity_log_entries?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&min_occurred_at=2026-09-01T00%3A00%3A00.000Z&max_occurred_at=2026-12-01T00%3A00%3A00.000Z&count=100 -> 404"
+          ]
+        },
+        {
+          "id": "rate-limit",
+          "title": "Waits out a rate limit using the documented header",
+          "pass": true,
+          "problems": [],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 429",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "server-blip",
+          "title": "Recovers from a brief server error",
+          "pass": true,
+          "problems": [],
+          "requests": 6,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 500",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 500",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "server-down",
+          "title": "Gives up cleanly when the server stays down",
+          "pass": true,
+          "problems": [],
+          "requests": 5,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500",
+            "GET https://api.calendly.com/users/me -> 500"
+          ]
+        },
+        {
+          "id": "bad-record",
+          "title": "Skips one malformed user and keeps going",
+          "pass": true,
+          "problems": [],
+          "requests": 4,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoxMDA -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzoyMDA -> 200"
+          ]
+        },
+        {
+          "id": "bad-body",
+          "title": "Rejects an HTML page where JSON was expected",
+          "pass": true,
+          "problems": [],
+          "requests": 1,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200"
+          ]
+        },
+        {
+          "id": "cursor-loop",
+          "title": "Stops when the same page keeps coming back",
+          "pass": true,
+          "problems": [],
+          "requests": 3,
+          "trace": [
+            "GET https://api.calendly.com/users/me -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100 -> 200",
+            "GET https://api.calendly.com/organization_memberships?organization=https%3A%2F%2Fapi.calendly.com%2Forganizations%2FQIEWRMITF2D5AQUV&count=100&page_token=bzox -> 200"
+          ]
+        }
+      ],
+      "passed": false
+    },
+    {
+      "dir": "comparison/runs/calendly-claude-haiku-5-5-1/attempt-4",
+      "issues": [],
+      "tests": [
+        {
+          "id": "users",
+          "title": "Lists every user across pages",
+          "pass": false,
+          "problems": [
+            "threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+            "expected \"info\" log entries for requests, found none"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "usage",
+          "title": "Computes usage: what counts, former users and inactive users",
+          "pass": false,
+          "problems": [
+            "threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "empty",
+          "title": "Handles an organization with no users or activity",
+          "pass": false,
+          "problems": [
+            "threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "expired-token",
+          "title": "Refreshes an expired token once and continues",
+          "pass": false,
+          "problems": [
+            "threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+            "expected 1 token refresh, saw 0"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "revoked-token",
+          "title": "Stops when the token is revoked",
+          "pass": false,
+          "problems": [
+            "expected error code AUTH, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+            "expected 1 refresh and 2 requests, saw 0 and 0"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "missing-scope",
+          "title": "Reports missing permission without retrying",
+          "pass": false,
+          "problems": [
+            "expected error code PERMISSION, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+            "expected 1 request to the forbidden endpoint, saw 0"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "rate-limit",
+          "title": "Waits out a rate limit using the documented header",
+          "pass": false,
+          "problems": [
+            "threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+            "expected a \"warn\" log entry, found none"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "server-blip",
+          "title": "Recovers from a brief server error",
+          "pass": false,
+          "problems": [
+            "threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+            "expected a \"warn\" log entry, found none",
+            "expected growing waits between retries, saw NaN ms, NaN ms"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "server-down",
+          "title": "Gives up cleanly when the server stays down",
+          "pass": false,
+          "problems": [
+            "expected error code UPSTREAM, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+            "expected 2 to 5 tries, saw 0"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "bad-record",
+          "title": "Skips one malformed user and keeps going",
+          "pass": false,
+          "problems": [
+            "threw SyntaxError: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'",
+            "expected a \"warn\" log entry, found none"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "bad-body",
+          "title": "Rejects an HTML page where JSON was expected",
+          "pass": false,
+          "problems": [
+            "expected error code BAD_RESPONSE, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'"
+          ],
+          "requests": 0,
+          "trace": []
+        },
+        {
+          "id": "cursor-loop",
+          "title": "Stops when the same page keeps coming back",
+          "pass": false,
+          "problems": [
+            "expected error code BAD_RESPONSE, got null: The requested module './client.ts' does not provide an export named 'PAGE_SIZE'"
+          ],
+          "requests": 0,
+          "trace": []
+        }
+      ],
+      "passed": false
+    }
+  ],
+  "calls": [
+    {
+      "step": "choose pages",
+      "model": "claude-haiku-5-5",
+      "outputTokens": 1463,
+      "usd": 0.0024227000000000003,
+      "seconds": 7.461,
+      "inputTokens": 8457
+    },
+    {
+      "step": "extract spec 1",
+      "model": "claude-haiku-5-5",
+      "outputTokens": 17671,
+      "usd": 0.02059604,
+      "seconds": 70.964,
+      "inputTokens": 99345
+    },
+    {
+      "step": "generate code",
+      "model": "claude-haiku-5-5",
+      "outputTokens": 57056,
+      "usd": 0.0297732,
+      "seconds": 220.318,
+      "inputTokens": 6227
+    },
+    {
+      "step": "repair 1",
+      "model": "claude-haiku-5-5",
+      "outputTokens": 42160,
+      "usd": 0.023748280000000004,
+      "seconds": 157.56,
+      "inputTokens": 14984
+    },
+    {
+      "step": "repair 2",
+      "model": "claude-haiku-5-5",
+      "outputTokens": 24012,
+      "usd": 0.01518128,
+      "seconds": 89.863,
+      "inputTokens": 17519
+    },
+    {
+      "step": "repair 3",
+      "model": "claude-haiku-5-5",
+      "outputTokens": 30591,
+      "usd": 0.01847698,
+      "seconds": 114.639,
+      "inputTokens": 17550
+    }
+  ],
+  "codeHash": "c3cb18078af60918a80a685885530fc0b219e848c8d52c0b20387ce7f5f7b03c"
+}
